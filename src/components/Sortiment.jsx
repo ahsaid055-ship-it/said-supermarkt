@@ -24,8 +24,7 @@ const cats = [
     tags: ['Frisches Gemüse', 'Frisches Obst', 'Frische Kräuter', 'Salate'],
   },
   {
-    title: 'Halal-Tiefkühlprodukte', emoji: '🥩', span: 'md:col-span-3', image: '/images/tiefkuehl-halal.png', imageAlt: 'Halal-Tiefkühlprodukte: Pommes, Köfte und Adana Kebab',
-    text: 'Praktisch für zu Hause: Halal-Tiefkühlware für schnelle Gerichte.',
+    title: 'Halal-Tiefkühlprodukte', emoji: '🥩', span: 'md:col-span-3',    text: 'Praktisch für zu Hause: Halal-Tiefkühlware für schnelle Gerichte.',
     tags: ['Adana Kebab', 'Köfte', 'Cevapcici', 'Pommes', 'Halal'],
   },
   {
