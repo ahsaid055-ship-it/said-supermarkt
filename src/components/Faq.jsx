@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SectionHead, Reveal } from './Reveal.jsx'
-import { PHONE_DISPLAY, PHONE_HREF, ORDER_HREF } from '../config.js'
+import { PHONE_DISPLAY, PHONE_HREF, ORDER_HREF, ADDRESS_LINES, HOURS } from '../config.js'
 import { notifyCall } from './Toast.jsx'
 
 const faqs = [
@@ -55,6 +55,9 @@ export default function Faq() {
             <a href={ORDER_HREF} onClick={notifyCall} className="btn-primary inline-flex items-center gap-2 rounded-xl px-8 py-4 text-lg">Jetzt bestellen</a>
             <a href={PHONE_HREF} onClick={notifyCall} className="btn-ghost glass inline-flex items-center gap-2 rounded-xl px-8 py-4 text-lg font-semibold text-white">📞 {PHONE_DISPLAY}</a>
           </div>
+          <p className="mt-6 text-sm text-white/65">
+            📍 {ADDRESS_LINES.join(', ')} · 🕘 {HOURS}
+          </p>
         </Reveal>
       </div>
     </section>
