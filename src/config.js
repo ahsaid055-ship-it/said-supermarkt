@@ -4,7 +4,7 @@ export const PHONE_HREF = 'tel:+491785788505'
 export const ORDER_HREF = PHONE_HREF
 
 export const ADDRESS_LINES = ['Frankfurter Straße 4', '45145 Essen-Frohnhausen']
-export const HOURS = '9:00 – 24:00 Uhr'
+export const HOURS = 'Täglich 9:00 – 24:00 Uhr'
 export const MAPS_HREF = 'https://www.google.com/maps/search/?api=1&query=Frankfurter+Stra%C3%9Fe+4+45145+Essen'
 
 export const NAV_LINKS = [
