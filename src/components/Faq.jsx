@@ -52,7 +52,7 @@ export default function Faq() {
         <Reveal className="glass mt-10 rounded-3xl p-8 text-center">
           <h3 className="text-xl font-extrabold text-cream sm:text-2xl">Sie haben eine Frage? Rufen Sie uns an!</h3>
           <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a href={ORDER_HREF} onClick={notifyCall} className="btn-primary inline-flex items-center gap-2 rounded-xl px-8 py-4 text-lg">Jetzt bestellen</a>
+            <a href={ORDER_HREF} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex items-center gap-2 rounded-xl px-8 py-4 text-lg">Jetzt bestellen</a>
             <a href={PHONE_HREF} onClick={notifyCall} className="btn-ghost glass inline-flex items-center gap-2 rounded-xl px-8 py-4 text-lg font-semibold text-white">📞 {PHONE_DISPLAY}</a>
           </div>
           <p className="mt-6 text-sm text-white/65">

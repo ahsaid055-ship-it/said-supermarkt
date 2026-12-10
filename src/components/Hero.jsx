@@ -54,7 +54,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.34 }}
             className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
           >
-            <a href={ORDER_HREF} onClick={notifyCall} className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-8 py-4 text-base">
+            <a href={ORDER_HREF} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-8 py-4 text-base">
               Jetzt bestellen <span aria-hidden>→</span>
             </a>
             <a href={PHONE_HREF} onClick={notifyCall} className="btn-ghost glass inline-flex items-center justify-center gap-2 rounded-xl px-7 py-4 text-base font-semibold text-white">

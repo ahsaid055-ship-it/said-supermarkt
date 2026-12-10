@@ -1,6 +1,5 @@
 import { SectionHead, Stagger, StaggerItem } from './Reveal.jsx'
 import { ORDER_HREF } from '../config.js'
-import { notifyCall } from './Toast.jsx'
 
 const cats = [
   {
@@ -81,7 +80,7 @@ export default function Sortiment() {
           ))}
         </Stagger>
         <div className="mt-10 text-center">
-          <a href={ORDER_HREF} onClick={notifyCall} className="btn-primary inline-flex rounded-xl px-8 py-4">Jetzt bestellen</a>
+          <a href={ORDER_HREF} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex rounded-xl px-8 py-4">Jetzt bestellen</a>
         </div>
       </div>
     </section>
