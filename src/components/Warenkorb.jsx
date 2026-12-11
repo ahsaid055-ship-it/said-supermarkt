@@ -52,7 +52,7 @@ function SendOverlay({ total, href, count }) {
     <motion.div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[90] grid place-items-center bg-black/80 px-6 backdrop-blur-2xl"
+      className="fixed inset-0 z-[90] grid place-items-center bg-black/90 px-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -121,7 +121,8 @@ export default function Warenkorb() {
 
   useEffect(() => {
     document.body.style.overflow = open || sending ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    document.documentElement.classList.toggle('overlay-open', open || sending)
+    return () => { document.body.style.overflow = ''; document.documentElement.classList.remove('overlay-open') }
   }, [open, sending])
 
   useEffect(() => {
@@ -190,7 +191,7 @@ export default function Warenkorb() {
           <motion.div
             key="limit"
             role="alert"
-            className="glass-strong fixed bottom-24 left-1/2 z-[80] w-[min(92vw,26rem)] -translate-x-1/2 rounded-xl px-4 py-3 text-center text-sm text-white"
+            className="fixed bottom-24 left-1/2 border border-white/10 bg-[#1c1c1e] z-[80] w-[min(92vw,26rem)] -translate-x-1/2 rounded-xl px-4 py-3 text-center text-sm text-white"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
@@ -205,7 +206,7 @@ export default function Warenkorb() {
           <>
             <motion.div
               key="backdrop"
-              className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-md"
+              className="fixed inset-0 z-[70] bg-black/60"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -219,13 +220,13 @@ export default function Warenkorb() {
               aria-modal="true"
               aria-label="Warenkorb"
               data-lenis-prevent
-              className="glass-strong fixed inset-y-0 right-0 z-[71] flex w-full max-w-md flex-col overflow-y-auto rounded-none outline-none sm:inset-y-3 sm:right-3 sm:rounded-[2rem]"
+              className="fixed inset-y-0 right-0 z-[71] border border-white/10 bg-[#121214] shadow-[0_20px_60px_rgba(0,0,0,0.6)] flex w-full max-w-md flex-col overflow-y-auto rounded-none outline-none sm:inset-y-3 sm:right-3 sm:rounded-[2rem]"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 34, stiffness: 320 }}
             >
-              <header className="sticky top-0 z-10 flex items-center justify-between border-b hairline bg-[#161618]/85 px-6 py-4 backdrop-blur-xl">
+              <header className="sticky top-0 z-10 flex items-center justify-between border-b hairline bg-[#121214] px-6 py-4">
                 <h2 className="flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-paper">
                   <BagIcon className="h-6 w-6" /> Warenkorb
                 </h2>

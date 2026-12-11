@@ -83,14 +83,7 @@ body {
 /* Thin separators like iOS grouped lists */
 .hairline { border-color: rgba(255, 255, 255, 0.09); }
 
-/* Slow monochrome light behind the glass */
-@keyframes drift-a { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(8vw,6vh,0) scale(1.15); } }
-@keyframes drift-b { 0%,100% { transform: translate3d(0,0,0) scale(1.1); } 50% { transform: translate3d(-10vw,-4vh,0) scale(.95); } }
-@keyframes drift-c { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-4vw,8vh,0) scale(1.2); } }
-.orb { position: absolute; border-radius: 9999px; filter: blur(90px); will-change: transform; }
-.orb-a { animation: drift-a 26s ease-in-out infinite; }
-.orb-b { animation: drift-b 32s ease-in-out infinite; }
-.orb-c { animation: drift-c 38s ease-in-out infinite; }
+html.overlay-open .marquee-track { animation-play-state: paused !important; }
 
 /* Product photo marquee */
 @keyframes marquee { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
@@ -106,3 +99,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* flat card for long lists: same look as .glass but no backdrop-filter (cheap to scroll) */
+.card { background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.05)); border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); }
+
+/* While the cart / send animation is open the page behind it is dimmed: switch its blur layers off (they were repainted every frame and made the cart lag) */
+html.overlay-open *:not([role=dialog]):not([role=dialog] *) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

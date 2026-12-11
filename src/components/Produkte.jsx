@@ -149,7 +149,7 @@ export default function Produkte() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, ease, delay: Math.min(i % PAGE, 18) * 0.02 }}
-                  className="glass flex items-center gap-3.5 rounded-[1.4rem] p-2.5 pr-3"
+                  className="card flex items-center gap-3.5 rounded-[1.4rem] p-2.5 pr-3"
                 >
                   <ProductThumb product={p} size={60} />
                   <div className="min-w-0 flex-1">

@@ -21,7 +21,7 @@ function Row({ items, reverse, dur }) {
     <div className="marquee overflow-hidden py-2">
       <ul className={`marquee-track items-start gap-3 ${reverse ? 'reverse' : ''}`} style={{ '--dur': `${dur}s` }}>
         {[...items, ...items].map((p, i) => (
-          <li key={`${p.b}-${i}`} aria-hidden={i >= items.length || undefined} className="glass w-36 shrink-0 rounded-[1.4rem] p-2 sm:w-40">
+          <li key={`${p.b}-${i}`} aria-hidden={i >= items.length || undefined} className="w-36 shrink-0 rounded-[1.4rem] border border-white/10 bg-white/[0.06] p-2 sm:w-40">
             <div className="relative h-32 overflow-hidden rounded-2xl bg-white sm:h-36">
               <img src={`/img/p/${p.b}.jpg`} alt={i < items.length ? p.n : ''} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-2.5" />
             </div>
