@@ -9,6 +9,7 @@ export const MAPS_HREF = 'https://www.google.com/maps/search/?api=1&query=Frankf
 
 export const NAV_LINKS = [
   { label: 'Sortiment', href: '#sortiment' },
+  { label: 'Produkte', href: '#produkte' },
   { label: 'Paketshop', href: '#paketshop' },
   { label: 'Über uns', href: '#ueber-uns' },
   { label: 'Kontakt', href: '#kontakt' },

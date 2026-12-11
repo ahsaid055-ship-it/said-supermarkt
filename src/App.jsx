@@ -5,6 +5,7 @@ import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
 import Highlights from './components/Highlights.jsx'
 import Sortiment from './components/Sortiment.jsx'
+import Produkte from './components/Produkte.jsx'
 import Paketshop from './components/Paketshop.jsx'
 import About from './components/About.jsx'
 import Faq from './components/Faq.jsx'
@@ -34,6 +35,7 @@ export default function App() {
         <Hero />
         <Highlights />
         <Sortiment />
+        <Produkte />
         <Paketshop />
         <About />
         <Faq />
