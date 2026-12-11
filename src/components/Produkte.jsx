@@ -1,12 +1,48 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { motion } from 'framer-motion'
 import { SectionHead, Reveal } from './Reveal.jsx'
+import ProductThumb from './ProductThumb.jsx'
 import { ORDER_HREF } from '../config.js'
+import { euro, itemKey, useCart } from '../cart.jsx'
 
 const PAGE = 48
-const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
 
 // lower-case + strip accents so "Getränk" also matches "getrank"
 const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+
+function AddControl({ product }) {
+  const { add, inc, dec, lines } = useCart()
+  const key = itemKey(product)
+  const qty = lines.find((l) => l.key === key)?.qty || 0
+
+  if (qty === 0) {
+    return (
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.85 }}
+        onClick={(e) => add(product, e.currentTarget.getBoundingClientRect())}
+        aria-label={`${product.n} in den Warenkorb`}
+        className="btn-primary grid h-10 w-10 place-items-center rounded-lg text-xl font-bold leading-none"
+      >
+        +
+      </motion.button>
+    )
+  }
+  return (
+    <div className="flex items-center gap-1.5">
+      <button type="button" onClick={() => dec(key)} aria-label={`${product.n}: eins weniger`} className="grid h-9 w-9 place-items-center rounded-lg border border-white/25 text-lg leading-none text-white hover:bg-white/10">−</button>
+      <span className="w-6 text-center text-sm font-extrabold text-white" aria-live="polite">{qty}</span>
+      <button
+        type="button"
+        onClick={(e) => add(product, e.currentTarget.getBoundingClientRect())}
+        aria-label={`${product.n}: eins mehr`}
+        className="btn-primary grid h-9 w-9 place-items-center rounded-lg text-lg font-bold leading-none"
+      >
+        +
+      </button>
+    </div>
+  )
+}
 
 export default function Produkte() {
   const [items, setItems] = useState(null)
@@ -35,15 +71,13 @@ export default function Produkte() {
 
   useEffect(() => setShown(PAGE), [deferred, cat])
 
-  const orderLink = (name) => `${ORDER_HREF}${encodeURIComponent(` ${name}`)}`
-
   return (
     <section id="produkte" className="px-4 py-20 sm:px-6 md:py-28">
       <div className="mx-auto max-w-6xl">
         <SectionHead
           eyebrow="Produkte & Preise"
           title="Finden Sie Ihr Produkt"
-          text="Durchsuchen Sie unser Sortiment mit aktuellen Preisen. Alle Preise inkl. MwSt."
+          text="Legen Sie Produkte in den Warenkorb und bestellen Sie bequem per WhatsApp. Alle Preise inkl. MwSt."
         />
 
         <Reveal className="glass rounded-2xl p-4 sm:p-6">
@@ -86,23 +120,13 @@ export default function Produkte() {
           <>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {results.slice(0, shown).map((p, i) => (
-                <li key={`${p.n}-${p.p}-${i}`} className="glass flex items-center justify-between gap-3 rounded-xl px-4 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-white" title={p.n}>{p.n}</p>
-                    <p className="text-xs text-white/45">{p.c}</p>
+                <li key={`${p.n}-${p.p}-${i}`} className="glass flex items-center gap-3 rounded-xl p-3">
+                  <ProductThumb product={p} size={56} />
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-white" title={p.n}>{p.n}</p>
+                    <p className="mt-1 text-lg font-extrabold text-white">{euro.format(p.p)}</p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span className="text-lg font-extrabold text-white">{euro.format(p.p)}</span>
-                    <a
-                      href={orderLink(p.n)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${p.n} per WhatsApp bestellen`}
-                      className="btn-primary grid h-9 w-9 place-items-center rounded-lg text-lg leading-none"
-                    >
-                      +
-                    </a>
-                  </div>
+                  <AddControl product={p} />
                 </li>
               ))}
             </ul>
@@ -122,8 +146,12 @@ export default function Produkte() {
               </div>
             )}
 
-            <p className="mt-8 text-center text-xs text-white/40">
+            <p className="mt-8 text-center text-xs leading-relaxed text-white/40">
               Preise und Verfügbarkeit können im Laden abweichen. Irrtümer und Preisänderungen vorbehalten.
+              <br />
+              Produktfotos:{' '}
+              <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">Open Food Facts</a>
+              {' '}(<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">CC BY-SA 3.0</a>), von den jeweiligen Mitwirkenden.
             </p>
           </>
         )}

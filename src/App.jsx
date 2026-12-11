@@ -11,6 +11,8 @@ import About from './components/About.jsx'
 import Faq from './components/Faq.jsx'
 import Footer from './components/Footer.jsx'
 import ToastHost from './components/Toast.jsx'
+import Warenkorb from './components/Warenkorb.jsx'
+import { CartProvider } from './cart.jsx'
 
 export default function App() {
   useEffect(() => {
@@ -28,6 +30,7 @@ export default function App() {
   }, [])
 
   return (
+    <CartProvider>
     <div className="noise relative min-h-screen">
       <Background />
       <Navbar />
@@ -42,6 +45,8 @@ export default function App() {
       </main>
       <Footer />
       <ToastHost />
+      <Warenkorb />
     </div>
+    </CartProvider>
   )
 }
