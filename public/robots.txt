@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://said-supermarkt-dj2c.vercel.app/sitemap.xml
+Sitemap: https://said-supermarkt.vercel.app/sitemap.xml
