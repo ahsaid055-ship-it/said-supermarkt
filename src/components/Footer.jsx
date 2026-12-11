@@ -3,7 +3,7 @@ import { notifyCall } from './Toast.jsx'
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 px-4 pb-8 pt-10 sm:px-6">
+    <footer className="relative z-10 px-4 pb-24 pt-10 sm:px-6 sm:pb-8">
       <div className="glass mx-auto grid max-w-6xl gap-8 rounded-3xl p-8 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="text-lg font-extrabold text-cream">Said <span className="text-gradient">Supermarkt</span></div>

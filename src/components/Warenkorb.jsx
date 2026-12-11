@@ -164,7 +164,7 @@ export default function Warenkorb() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Warenkorb öffnen, ${count} Artikel`}
-        className="btn-primary fixed bottom-4 right-4 z-40 flex items-center gap-3 rounded-2xl px-4 py-3 shadow-[0_10px_40px_rgba(0,0,0,0.6)] sm:bottom-6 sm:right-6"
+        className={`btn-primary fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-2xl px-5 py-3.5 shadow-[0_10px_40px_rgba(0,0,0,0.6)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:justify-start sm:px-4 sm:py-3 ${count === 0 ? 'max-sm:hidden' : ''}`}
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 1.2, type: 'spring', damping: 20 }}
@@ -182,7 +182,8 @@ export default function Warenkorb() {
             {count}
           </motion.span>
         </span>
-        <span className="hidden text-sm font-bold sm:inline">{count > 0 ? euro.format(total) : 'Warenkorb'}</span>
+        <span className="text-sm font-bold sm:hidden">Warenkorb ansehen</span>
+        <span className="text-sm font-bold">{count > 0 ? euro.format(total) : 'Warenkorb'}</span>
       </motion.button>
 
       {flights.map((f) => (
