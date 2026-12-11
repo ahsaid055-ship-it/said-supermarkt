@@ -1,22 +1,34 @@
+import { useEffect, useRef, useState } from 'react'
+import { animate, useInView } from 'framer-motion'
 import { Stagger, StaggerItem } from './Reveal.jsx'
+import { useProducts } from '../products.js'
 
-const items = [
-  { icon: '🥬', title: 'Frische Lebensmittel aus aller Welt', text: 'Ein echter Mix Markt mit riesiger Auswahl' },
-  { icon: '🌍', title: '7+ Länderküchen', text: 'Persisch, Afghanisch, Indisch, Pakistanisch, Koreanisch, Asiatisch & International' },
-  { icon: '📦', title: 'GLS & DPD Paketshop', text: 'Pakete abgeben und abholen' },
-]
+function CountUp({ to }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, margin: '0px 0px -40px 0px' })
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (!inView || !to) return
+    const c = animate(0, to, { duration: 1.6, ease: [0.22, 1, 0.36, 1], onUpdate: (v) => setN(Math.round(v)) })
+    return () => c.stop()
+  }, [inView, to])
+  return <span ref={ref}>{n.toLocaleString('de-DE')}</span>
+}
 
 export default function Highlights() {
+  const { items } = useProducts()
+  const facts = [
+    { big: items ? <CountUp to={items.length} /> : '1.900+', small: 'Produkte online mit Preis' },
+    { big: '9–24', small: 'Uhr geöffnet, jeden Tag' },
+    { big: 'GLS & DPD', small: 'Paketshop im Laden' },
+  ]
   return (
-    <section className="px-4 py-6 sm:px-6">
-      <Stagger className="glass mx-auto grid max-w-6xl gap-px overflow-hidden rounded-2xl bg-white/10 md:grid-cols-3">
-        {items.map((it) => (
-          <StaggerItem key={it.title} className="flex items-center gap-4 bg-[#0c0c0c]/90 p-6 transition-colors hover:bg-[#141414]">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5 text-2xl">{it.icon}</span>
-            <div>
-              <h3 className="font-bold text-white">{it.title}</h3>
-              <p className="mt-0.5 text-sm text-white/55">{it.text}</p>
-            </div>
+    <section className="px-5 py-10 md:py-16">
+      <Stagger className="mx-auto grid max-w-5xl gap-3 sm:grid-cols-3">
+        {facts.map((f) => (
+          <StaggerItem key={f.small} className="glass rounded-[1.75rem] px-7 py-8 text-center">
+            <p className="text-4xl font-semibold tracking-[-0.04em] text-paper md:text-5xl">{f.big}</p>
+            <p className="mt-2 text-[15px] text-mute">{f.small}</p>
           </StaggerItem>
         ))}
       </Stagger>

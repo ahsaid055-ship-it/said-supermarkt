@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from 'react'
-import { WA_BASE } from './config.js'
+import { WA_SEND } from './config.js'
 
 export const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
 export const itemKey = (p) => `${p.n}|${Number(p.p).toFixed(2)}`
@@ -63,41 +63,40 @@ function loadLines() {
 // total in cents (avoids floating point errors like 0.1 + 0.2)
 export const lineCents = (l) => Math.round(l.p * 100) * l.qty
 
+// Plain characters only (• × – €, *bold*): WhatsApp keeps these intact on every phone.
 export function buildOrderMessage(lines, { name = '', note = '' } = {}) {
   const total = lines.reduce((s, l) => s + lineCents(l), 0) / 100
   const pieces = lines.reduce((s, l) => s + l.qty, 0)
   const rows = lines.map((l) => {
     const sum = euro.format(lineCents(l) / 100)
-    return l.qty > 1
-      ? `▫️ ${l.qty}× ${l.n} – ${sum} (je ${euro.format(l.p)})`
-      : `▫️ 1× ${l.n} – ${sum}`
+    return l.qty > 1 ? `• ${l.qty}× ${l.n} – ${sum} (je ${euro.format(l.p)})` : `• 1× ${l.n} – ${sum}`
   })
   const parts = [
-    'Hallo Said Supermarkt! 👋',
-    'Ich möchte gerne Folgendes bestellen:',
+    'Hallo Said Supermarkt,',
+    'ich möchte gerne Folgendes bestellen:',
     '',
     ...rows,
     '',
-    `🧾 Gesamt: ${euro.format(total)} (${pieces} Stück, inkl. MwSt.)`,
+    `*Gesamt: ${euro.format(total)}* (${pieces} Artikel, inkl. MwSt.)`,
   ]
-  const cleanName = name.trim().slice(0, 60)
+  const cleanName = name.replace(/[*_~]/g, '').trim().slice(0, 60)
   const cleanNote = note.trim().slice(0, 300)
   if (cleanName || cleanNote) parts.push('')
-  if (cleanName) parts.push(`👤 Name: ${cleanName}`)
-  if (cleanNote) parts.push(`📝 Anmerkung: ${cleanNote}`)
-  parts.push('', 'Bitte bestätigen Sie mir die Verfügbarkeit. Vielen Dank! 🙏')
+  if (cleanName) parts.push(`Name: ${cleanName}`)
+  if (cleanNote) parts.push(`Anmerkung: ${cleanNote}`)
+  parts.push('', 'Bitte bestätigen Sie mir die Verfügbarkeit. Vielen Dank!')
   return parts.join('\n')
 }
 
-export const buildOrderHref = (lines, extra) => `${WA_BASE}?text=${encodeURIComponent(buildOrderMessage(lines, extra))}`
+export const buildOrderHref = (lines, extra) => `${WA_SEND}&text=${encodeURIComponent(buildOrderMessage(lines, extra))}`
 
 export function CartProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, { lines: [] })
+  // load the saved cart synchronously, so the save effect below never writes an empty cart over it
+  const [state, dispatch] = useReducer(reducer, null, () => ({ lines: loadLines() }))
   const [open, setOpen] = useState(false)
   const [flights, setFlights] = useState([])
   const [limitHit, setLimitHit] = useState(false)
 
-  useEffect(() => { dispatch({ type: 'hydrate', lines: loadLines() }) }, [])
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.lines)) } catch { /* private mode etc. */ }
   }, [state.lines])

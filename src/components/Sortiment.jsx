@@ -1,87 +1,84 @@
+import { useMemo } from 'react'
 import { SectionHead, Stagger, StaggerItem } from './Reveal.jsx'
-import { ORDER_HREF } from '../config.js'
+import { useProducts, search, startSearch } from '../products.js'
+import { ChevronIcon } from './Icons.jsx'
 
 const cats = [
   {
-    title: 'Persisch & Afghanisch', emoji: '🌾', span: 'md:col-span-3 md:row-span-2', big: true,
+    title: 'Persisch & Afghanisch', wide: true,
     text: 'Authentische Zutaten für die klassische Küche des Orients – von festlichen Reisgerichten bis zum frischen Fladenbrot.',
     tags: ['Basmati-Reis', 'Safran', 'Trockenfrüchte', 'Traditionelle Gewürze', 'Fladenbrot'],
   },
-  {
-    title: 'Indisch & Pakistanisch', emoji: '🍛', span: 'md:col-span-3',
-    text: 'Aromatisch, würzig, vielfältig.',
-    tags: ['Curry-Mischungen', 'Linsen', 'Chutneys', 'Snacks', 'Basmati & Chai'],
-  },
-  {
-    title: 'Asiatisch & Koreanisch', emoji: '🍜', span: 'md:col-span-3',
-    text: 'Von Ramen bis Bubble Tea – Klassiker und Trendprodukte.',
-    tags: ['Ramen', 'Saucen', 'Snacks', 'Bubble Tea / Getränke', 'Tiefkühlspezialitäten'],
-  },
-  {
-    title: 'Frisches Obst & Gemüse', emoji: '🥬', span: 'md:col-span-3',
-    text: 'Frische Ware für Ihre Küche – von Kräutern und Gemüse bis zu Obst, passend zu den Rezepten aus aller Welt.',
-    tags: ['Frisches Gemüse', 'Frisches Obst', 'Frische Kräuter', 'Salate'],
-  },
-  {
-    title: 'Halal-Tiefkühlprodukte', emoji: '🥩', span: 'md:col-span-3',    text: 'Praktisch für zu Hause: Halal-Tiefkühlware für schnelle Gerichte.',
-    tags: ['Adana Kebab', 'Köfte', 'Cevapcici', 'Pommes', 'Halal'],
-  },
-  {
-    title: 'Internationale Getränke', emoji: '🥤', span: 'md:col-span-3',
-    text: 'Erfrischung aus aller Welt – traditionelle Klassiker und exotische Entdeckungen, gut gekühlt.',
-    tags: ['Doogh', 'Ayran', 'Aloe Vera', 'Exotische Säfte', 'Kalte Getränke'],
-  },
-  {
-    title: 'Internationale Lebensmittel', emoji: '🌍', span: 'md:col-span-3',
-    text: 'Nicht nur Asien und der Orient: Auch bekannte internationale Produkte für Ihren Alltag und besondere Rezepte aus aller Welt.',
-    tags: ['Konserven', 'Nudeln & Reis', 'Öle & Soßen', 'Backzutaten', 'Spezialitäten'],
-  },
-  {
-    title: 'Täglicher Bedarf & Snacks', emoji: '🍫', span: 'md:col-span-3',
-    text: 'Alles für zwischendurch und den Alltag.',
-    tags: ['Snacks', 'Süßigkeiten', 'Haushaltsartikel'],
-  },
+  { title: 'Indisch & Pakistanisch', text: 'Aromatisch, würzig, vielfältig.', tags: ['Curry-Mischungen', 'Linsen', 'Chutneys', 'Snacks', 'Basmati & Chai'] },
+  { title: 'Asiatisch & Koreanisch', text: 'Von Ramen bis Bubble Tea – Klassiker und Trendprodukte.', tags: ['Ramen', 'Saucen', 'Snacks', 'Bubble Tea / Getränke', 'Tiefkühlspezialitäten'] },
+  { title: 'Frisches Obst & Gemüse', text: 'Frische Ware für Ihre Küche – von Kräutern und Gemüse bis zu Obst, passend zu den Rezepten aus aller Welt.', tags: ['Frisches Gemüse', 'Frisches Obst', 'Frische Kräuter', 'Salate'] },
+  { title: 'Halal-Tiefkühlprodukte', text: 'Praktisch für zu Hause: Halal-Tiefkühlware für schnelle Gerichte.', tags: ['Adana Kebab', 'Köfte', 'Cevapcici', 'Pommes', 'Halal'] },
+  { title: 'Internationale Getränke', text: 'Erfrischung aus aller Welt – traditionelle Klassiker und exotische Entdeckungen, gut gekühlt.', tags: ['Doogh', 'Ayran', 'Aloe Vera', 'Exotische Säfte', 'Kalte Getränke'] },
+  { title: 'Internationale Lebensmittel', text: 'Nicht nur Asien und der Orient: Auch bekannte internationale Produkte für Ihren Alltag und besondere Rezepte aus aller Welt.', tags: ['Konserven', 'Nudeln & Reis', 'Öle & Soßen', 'Backzutaten', 'Spezialitäten'] },
+  { title: 'Täglicher Bedarf & Snacks', wide: true, text: 'Alles für zwischendurch und den Alltag.', tags: ['Snacks', 'Süßigkeiten', 'Haushaltsartikel'] },
 ]
 
+// What a tag searches for in the product list (only shown as a link if it finds something).
+const TERMS = {
+  'Basmati-Reis': 'basmati', 'Traditionelle Gewürze': 'gewürz', Fladenbrot: 'brot',
+  'Curry-Mischungen': 'curry', Chutneys: 'chutney', 'Basmati & Chai': 'chai', Snacks: 'chips',
+  Saucen: 'sauce', 'Bubble Tea / Getränke': 'bubble', 'Adana Kebab': 'adana',
+  'Aloe Vera': 'aloe', 'Exotische Säfte': 'saft', 'Nudeln & Reis': 'nudel', Süßigkeiten: 'schoko',
+  'Frisches Gemüse': null, 'Frisches Obst': null, 'Frische Kräuter': null, Salate: null, 'Kalte Getränke': null,
+  Konserven: null, 'Öle & Soßen': null, Backzutaten: null, Spezialitäten: null, Haushaltsartikel: null,
+  Trockenfrüchte: null, Tiefkühlspezialitäten: null, Halal: null,
+}
+
+function Tag({ label, term }) {
+  if (!term) {
+    return <li className="rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[13px] text-paper/70">{label}</li>
+  }
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => startSearch(term)}
+        className="group/tag inline-flex items-center gap-1 rounded-full bg-white/[0.1] px-3.5 py-1.5 text-[13px] font-medium text-paper transition hover:bg-paper hover:text-black active:scale-95"
+      >
+        {label}
+        <ChevronIcon className="h-3 w-3 opacity-60 transition-transform group-hover/tag:translate-x-0.5" />
+      </button>
+    </li>
+  )
+}
+
 export default function Sortiment() {
+  const { items } = useProducts()
+  const termFor = useMemo(() => {
+    const map = {}
+    for (const c of cats) for (const t of c.tags) {
+      const term = t in TERMS ? TERMS[t] : t.toLowerCase()
+      map[t] = items && term && search(items, term).length > 0 ? term : null
+    }
+    return map
+  }, [items])
+
   return (
     <section id="sortiment" className="px-4 py-20 sm:px-6 md:py-28">
       <div className="mx-auto max-w-6xl">
         <SectionHead
           eyebrow="Sortiment"
-          title="Ein echter Mix Markt – alles unter einem Dach"
-          text="Persisch, afghanisch, indisch, pakistanisch, koreanisch, asiatisch und international: Bei uns finden Sie die Zutaten für Ihre Lieblingsküche."
+          title="Ein echter Mix Markt."
+          text="Persisch, afghanisch, indisch, pakistanisch, koreanisch, asiatisch und international: Bei uns finden Sie die Zutaten für Ihre Lieblingsküche. Tippen Sie auf eine Kategorie, um direkt die Produkte zu sehen."
         />
-        <Stagger className="grid gap-4 md:grid-cols-6">
+        <Stagger className="grid gap-3 md:grid-cols-2">
           {cats.map((c) => (
-            <StaggerItem key={c.title} className={c.span}>
-              <article className="glass glass-hover group relative h-full overflow-hidden rounded-2xl">
-                {c.image && (
-                  <div className="relative h-44 overflow-hidden border-b border-white/10 sm:h-52">
-                    <img src={c.image} alt={c.imageAlt} loading="lazy" className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  </div>
-                )}
-                <div className="relative p-6 sm:p-8">
-                  {!c.image && <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-3xl transition-all duration-700 group-hover:scale-125 group-hover:bg-white/15" />}
-                  <div className="relative flex h-full flex-col">
-                    <span className="text-5xl transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">{c.emoji}</span>
-                    <h3 className={`mt-5 font-extrabold text-white ${c.big ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}>{c.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-white/60">{c.text}</p>
-                    <ul className="mt-auto flex flex-wrap gap-2 pt-6">
-                      {c.tags.map((t) => (
-                        <li key={t} className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/85 transition-colors group-hover:border-white/40">{t}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+            <StaggerItem key={c.title} className={c.wide ? 'md:col-span-2' : ''}>
+              <article className="glass glass-hover flex h-full flex-col rounded-[1.75rem] p-7 sm:p-9">
+                <h3 className={`font-semibold tracking-[-0.03em] text-paper ${c.wide ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl'}`}>{c.title}</h3>
+                <p className={`mt-3 leading-relaxed text-mute ${c.wide ? 'max-w-2xl text-lg' : 'text-[15px]'}`}>{c.text}</p>
+                <ul className="mt-auto flex flex-wrap gap-2 pt-7">
+                  {c.tags.map((t) => <Tag key={t} label={t} term={termFor[t]} />)}
+                </ul>
               </article>
             </StaggerItem>
           ))}
         </Stagger>
-        <div className="mt-10 text-center">
-          <a href={ORDER_HREF} target="_blank" rel="noopener noreferrer" className="btn-primary inline-flex rounded-xl px-8 py-4">Jetzt bestellen</a>
-        </div>
       </div>
     </section>
   )

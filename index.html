@@ -2,21 +2,37 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Said Supermarkt – Mix Markt mit persischen, afghanischen, indischen, pakistanischen, koreanischen, asiatischen und internationalen Lebensmitteln sowie GLS & DPD Paketshop. Jetzt anrufen: +49 178 5788505." />
-    <meta name="theme-color" content="#070707" />
-    <title>Said Supermarkt – Mix Markt & Paketshop</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Said Supermarkt Essen-Frohnhausen – Mix Markt & GLS/DPD Paketshop</title>
+    <meta name="description" content="Said Supermarkt in Essen-Frohnhausen, Frankfurter Straße 4: persische, afghanische, indische, pakistanische, koreanische und asiatische Lebensmittel. GLS & DPD Paketshop. Täglich 9–24 Uhr. Online Produkte ansehen und per WhatsApp bestellen." />
+    <link rel="canonical" href="https://said-supermarkt-dj2c.vercel.app/" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="geo.region" content="DE-NW" />
+    <meta name="geo.placename" content="Essen-Frohnhausen" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Said Supermarkt" />
+    <meta property="og:title" content="Said Supermarkt Essen-Frohnhausen – Mix Markt & Paketshop" />
+    <meta property="og:description" content="Lebensmittel aus aller Welt, GLS & DPD Paketshop. Täglich 9–24 Uhr, Frankfurter Straße 4, 45145 Essen." />
+    <meta property="og:url" content="https://said-supermarkt-dj2c.vercel.app/" />
+    <meta property="og:image" content="https://said-supermarkt-dj2c.vercel.app/images/laden-aussen.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='black'/><text x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='white'>S</text></svg>" />
+    <link rel="preload" href="/products.json" as="fetch" crossorigin />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Supermarket",
+        "@type": "GroceryStore",
         "name": "Said Supermarkt",
+        "alternateName": ["Said Supermarkt Frohnhausen", "Said Supermarkt Essen", "Said Mix Markt"],
+        "description": "Mix Markt mit persischen, afghanischen, indischen, pakistanischen, koreanischen, asiatischen und internationalen Lebensmitteln sowie GLS & DPD Paketshop in Essen-Frohnhausen.",
         "telephone": "+491785788505",
-        "url": "https://said-supermarkt.vercel.app/",
+        "url": "https://said-supermarkt-dj2c.vercel.app/",
+        "image": "https://said-supermarkt-dj2c.vercel.app/images/laden-aussen.png",
+        "priceRange": "€",
+        "servesCuisine": ["Persisch", "Afghanisch", "Indisch", "Pakistanisch", "Koreanisch", "Asiatisch"],
         "openingHoursSpecification": {
           "@type": "OpeningHoursSpecification",
           "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -28,13 +44,19 @@
           "streetAddress": "Frankfurter Straße 4",
           "postalCode": "45145",
           "addressLocality": "Essen",
+          "addressRegion": "Nordrhein-Westfalen",
           "addressCountry": "DE"
-        }
+        },
+        "areaServed": ["Essen-Frohnhausen", "Essen"]
       }
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Said Supermarkt Essen-Frohnhausen</h1>
+      <p>Mix Markt mit Lebensmitteln aus aller Welt und GLS &amp; DPD Paketshop. Frankfurter Straße 4, 45145 Essen. Täglich 9–24 Uhr. Telefon und WhatsApp: +49 178 5788505.</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
+import { MotionConfig } from 'framer-motion'
 import Lenis from 'lenis'
 import Background from './components/Background.jsx'
 import Navbar from './components/Navbar.jsx'
 import Hero from './components/Hero.jsx'
+import ProductMarquee from './components/ProductMarquee.jsx'
 import Highlights from './components/Highlights.jsx'
 import Sortiment from './components/Sortiment.jsx'
 import Produkte from './components/Produkte.jsx'
@@ -16,7 +18,9 @@ import { CartProvider } from './cart.jsx'
 
 export default function App() {
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const lenis = new Lenis({ duration: 1.1, smoothWheel: true, anchors: { offset: -80 } })
+    window.__lenis = lenis
     let raf
     const loop = (t) => {
       lenis.raf(t)
@@ -26,27 +30,31 @@ export default function App() {
     return () => {
       cancelAnimationFrame(raf)
       lenis.destroy()
+      delete window.__lenis
     }
   }, [])
 
   return (
-    <CartProvider>
-    <div className="noise relative min-h-screen">
-      <Background />
-      <Navbar />
-      <main className="relative z-10">
-        <Hero />
-        <Highlights />
-        <Sortiment />
-        <Produkte />
-        <Paketshop />
-        <About />
-        <Faq />
-      </main>
-      <Footer />
-      <ToastHost />
-      <Warenkorb />
-    </div>
-    </CartProvider>
+    <MotionConfig reducedMotion="user">
+      <CartProvider>
+        <div className="relative min-h-screen">
+          <Background />
+          <Navbar />
+          <main className="relative z-10">
+            <Hero />
+            <ProductMarquee />
+            <Highlights />
+            <Produkte />
+            <Sortiment />
+            <Paketshop />
+            <About />
+            <Faq />
+          </main>
+          <Footer />
+          <ToastHost />
+          <Warenkorb />
+        </div>
+      </CartProvider>
+    </MotionConfig>
   )
 }

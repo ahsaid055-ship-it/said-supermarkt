@@ -1,47 +1,60 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { NAV_LINKS, PHONE_HREF } from '../config.js'
 import { notifyCall } from './Toast.jsx'
+import { PhoneIcon } from './Icons.jsx'
+import { ease } from './Reveal.jsx'
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
     <motion.header
-      initial={{ y: -40, opacity: 0 }}
+      initial={{ y: -30, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6"
+      transition={{ duration: 0.8, ease }}
+      className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:pt-4"
     >
-      <nav className="glass mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-4 py-3 sm:px-6">
-        <a href="#top" className="flex items-center gap-2.5 font-extrabold tracking-tight text-cream">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-white to-neutral-400 text-lg shadow-[0_0_18px_rgba(255,255,255,0.2)]">🛒</span>
-          <span className="text-lg">Said <span className="text-gradient">Supermarkt</span></span>
+      <nav
+        className={`mx-auto flex items-center justify-between rounded-full pl-5 pr-2 transition-all duration-500 ${
+          scrolled ? 'glass-strong max-w-3xl py-1.5' : 'glass max-w-5xl py-2'
+        }`}
+      >
+        <a href="#top" className="text-[17px] font-semibold tracking-[-0.02em] text-paper">
+          Said <span className="text-mute">Supermarkt</span>
         </a>
 
-        <ul className="hidden items-center gap-8 md:flex">
+        <ul className="hidden items-center gap-7 md:flex">
           {NAV_LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="group relative text-sm font-medium text-white/70 transition-colors hover:text-white">
+              <a href={l.href} className="text-[13px] font-medium text-paper/70 transition-colors hover:text-paper">
                 {l.label}
-                <span className="absolute -bottom-1 left-0 h-px w-0 bg-saffron transition-all duration-300 group-hover:w-full" />
               </a>
             </li>
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
-          <a href={PHONE_HREF} onClick={notifyCall} className="btn-primary rounded-xl px-4 py-2 text-sm sm:px-5">Jetzt anrufen</a>
+        <div className="flex items-center gap-1.5">
+          <a href={PHONE_HREF} onClick={notifyCall} className="btn px-4 py-2 text-[13px]">
+            <PhoneIcon className="h-4 w-4" /> Anrufen
+          </a>
           <button
-            aria-label="Menü öffnen"
+            aria-label={open ? 'Menü schließen' : 'Menü öffnen'}
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="glass grid h-10 w-10 place-items-center rounded-xl md:hidden"
+            className="grid h-9 w-9 place-items-center rounded-full text-paper hover:bg-white/10 md:hidden"
           >
-            <span className="relative block h-3.5 w-5">
-              <span className={`absolute left-0 h-0.5 w-5 bg-cream transition-all ${open ? 'top-1.5 rotate-45' : 'top-0'}`} />
-              <span className={`absolute left-0 top-1.5 h-0.5 w-5 bg-cream transition-opacity ${open ? 'opacity-0' : ''}`} />
-              <span className={`absolute left-0 h-0.5 w-5 bg-cream transition-all ${open ? 'top-1.5 -rotate-45' : 'top-3'}`} />
+            <span className="relative block h-3 w-4">
+              <span className={`absolute left-0 h-[1.5px] w-4 rounded bg-paper transition-all duration-300 ${open ? 'top-[5px] rotate-45' : 'top-0.5'}`} />
+              <span className={`absolute left-0 h-[1.5px] w-4 rounded bg-paper transition-all duration-300 ${open ? 'top-[5px] -rotate-45' : 'top-[9px]'}`} />
             </span>
           </button>
         </div>
@@ -50,17 +63,18 @@ export default function Navbar() {
       <AnimatePresence>
         {open && (
           <motion.ul
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="glass mx-auto mt-2 max-w-6xl rounded-2xl p-3 md:hidden"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.3, ease }}
+            className="glass-strong mx-auto mt-2 max-w-5xl overflow-hidden rounded-3xl p-2 md:hidden"
           >
-            {NAV_LINKS.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} onClick={() => setOpen(false)} className="block rounded-xl px-4 py-3 font-medium text-white/80 hover:bg-white/10">
+            {NAV_LINKS.map((l, i) => (
+              <motion.li key={l.href} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i, ease }}>
+                <a href={l.href} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 text-[17px] font-medium text-paper/90 hover:bg-white/10">
                   {l.label}
                 </a>
-              </li>
+              </motion.li>
             ))}
           </motion.ul>
         )}

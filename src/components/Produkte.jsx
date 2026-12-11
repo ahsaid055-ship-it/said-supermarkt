@@ -1,157 +1,187 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
-import { SectionHead, Reveal } from './Reveal.jsx'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { SectionHead, Reveal, ease } from './Reveal.jsx'
 import ProductThumb from './ProductThumb.jsx'
 import { ORDER_HREF } from '../config.js'
 import { euro, itemKey, useCart } from '../cart.jsx'
+import { useProducts, search, SEARCH_EVENT } from '../products.js'
+import { MinusIcon, PlusIcon, SearchIcon, CloseIcon } from './Icons.jsx'
 
 const PAGE = 48
 
-// lower-case + strip accents so "Getränk" also matches "getrank"
-const fold = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-
 function AddControl({ product }) {
-  const { add, inc, dec, lines } = useCart()
+  const { add, dec, lines } = useCart()
   const key = itemKey(product)
   const qty = lines.find((l) => l.key === key)?.qty || 0
 
-  if (qty === 0) {
-    return (
+  return (
+    <div className="flex items-center">
+      <AnimatePresence initial={false}>
+        {qty > 0 && (
+          <motion.div
+            key="stepper"
+            initial={{ opacity: 0, width: 0 }}
+            animate={{ opacity: 1, width: 'auto' }}
+            exit={{ opacity: 0, width: 0 }}
+            transition={{ duration: 0.35, ease }}
+            className="flex items-center overflow-hidden"
+          >
+            <button type="button" onClick={() => dec(key)} aria-label={`${product.n}: eins weniger`} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-paper transition hover:bg-white/20 active:scale-90">
+              <MinusIcon className="h-4 w-4" />
+            </button>
+            <motion.span key={qty} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="w-7 text-center text-[15px] font-semibold tabular-nums text-paper" aria-live="polite">
+              {qty}
+            </motion.span>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <motion.button
         type="button"
-        whileTap={{ scale: 0.85 }}
+        whileTap={{ scale: 0.82 }}
         onClick={(e) => add(product, e.currentTarget.getBoundingClientRect())}
-        aria-label={`${product.n} in den Warenkorb`}
-        className="btn-primary grid h-10 w-10 place-items-center rounded-lg text-xl font-bold leading-none"
+        aria-label={qty ? `${product.n}: eins mehr` : `${product.n} in den Warenkorb`}
+        className="grid h-9 w-9 place-items-center rounded-full bg-paper text-black transition-colors hover:bg-white"
       >
-        +
+        <PlusIcon className="h-4 w-4" />
       </motion.button>
-    )
-  }
+    </div>
+  )
+}
+
+function Segmented({ options, value, onChange }) {
   return (
-    <div className="flex items-center gap-1.5">
-      <button type="button" onClick={() => dec(key)} aria-label={`${product.n}: eins weniger`} className="grid h-9 w-9 place-items-center rounded-lg border border-white/25 text-lg leading-none text-white hover:bg-white/10">−</button>
-      <span className="w-6 text-center text-sm font-extrabold text-white" aria-live="polite">{qty}</span>
-      <button
-        type="button"
-        onClick={(e) => add(product, e.currentTarget.getBoundingClientRect())}
-        aria-label={`${product.n}: eins mehr`}
-        className="btn-primary grid h-9 w-9 place-items-center rounded-lg text-lg font-bold leading-none"
-      >
-        +
-      </button>
+    <div className="relative flex rounded-full bg-white/[0.07] p-1" role="group" aria-label="Kategorie">
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          onClick={() => onChange(o)}
+          aria-pressed={value === o}
+          className={`relative z-10 flex-1 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors duration-300 sm:flex-none sm:px-5 ${value === o ? 'text-black' : 'text-paper/70 hover:text-paper'}`}
+        >
+          {value === o && (
+            <motion.span layoutId="seg-pill" className="absolute inset-0 -z-10 rounded-full bg-paper shadow-[0_2px_10px_rgba(0,0,0,0.3)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+          )}
+          {o}
+        </button>
+      ))}
     </div>
   )
 }
 
 export default function Produkte() {
-  const [items, setItems] = useState(null)
-  const [error, setError] = useState(false)
+  const { items, error } = useProducts()
   const [query, setQuery] = useState('')
   const [cat, setCat] = useState('Alle')
   const [shown, setShown] = useState(PAGE)
   const deferred = useDeferredValue(query)
+  const searchRef = useRef(null)
 
+  // Sortiment tags can start a search here.
   useEffect(() => {
-    let alive = true
-    fetch('/products.json')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-      .then((data) => alive && setItems(data.map((p) => ({ ...p, f: fold(p.n) }))))
-      .catch(() => alive && setError(true))
-    return () => { alive = false }
+    const onSearch = (e) => {
+      setQuery(String(e.detail || ''))
+      setCat('Alle')
+      const el = searchRef.current
+      if (!el) return
+      if (window.__lenis) window.__lenis.scrollTo(el, { offset: -90 })
+      else el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+    window.addEventListener(SEARCH_EVENT, onSearch)
+    return () => window.removeEventListener(SEARCH_EVENT, onSearch)
   }, [])
 
   const categories = useMemo(() => ['Alle', ...Array.from(new Set((items || []).map((p) => p.c)))], [items])
 
+  // Products with a real photo first, otherwise keep the shop's order.
   const results = useMemo(() => {
     if (!items) return []
-    const tokens = fold(deferred).split(/\s+/).filter(Boolean)
-    return items.filter((p) => (cat === 'Alle' || p.c === cat) && tokens.every((t) => p.f.includes(t)))
+    const hits = search(items, deferred, cat)
+    return [...hits.filter((p) => p.b), ...hits.filter((p) => !p.b)]
   }, [items, deferred, cat])
 
   useEffect(() => setShown(PAGE), [deferred, cat])
 
   return (
-    <section id="produkte" className="px-4 py-20 sm:px-6 md:py-28">
+    <section id="produkte" className="scroll-mt-20 px-4 py-20 sm:px-6 md:py-28">
       <div className="mx-auto max-w-6xl">
         <SectionHead
           eyebrow="Produkte & Preise"
-          title="Finden Sie Ihr Produkt"
-          text="Legen Sie Produkte in den Warenkorb und bestellen Sie bequem per WhatsApp. Alle Preise inkl. MwSt."
+          title="Einfach suchen. In den Warenkorb. Fertig."
+          text="Legen Sie Produkte in den Warenkorb und senden Sie die Bestellung per WhatsApp. Alle Preise inkl. MwSt."
         />
 
-        <Reveal className="glass rounded-2xl p-4 sm:p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div ref={searchRef} aria-hidden="true" />
+        <Reveal className="glass sticky top-[4.5rem] z-20 rounded-[1.75rem] p-3 sm:top-20 sm:p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <label className="relative flex-1">
               <span className="sr-only">Produkt suchen</span>
+              <SearchIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-mute" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Produkt suchen, z. B. Basmati, Ayran, Ramen …"
-                className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-base text-white placeholder-white/40 outline-none transition focus:border-white/50 focus:bg-white/10"
+                placeholder="Suchen, z. B. Basmati, Ayran, Ramen"
+                className="w-full rounded-full bg-white/[0.07] py-3 pl-12 pr-11 text-[16px] text-paper placeholder-mute outline-none ring-1 ring-transparent transition focus:bg-white/[0.1] focus:ring-white/25 [&::-webkit-search-cancel-button]:hidden"
               />
-            </label>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Kategorie">
-              {categories.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCat(c)}
-                  aria-pressed={cat === c}
-                  className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                    cat === c ? 'border-white bg-white text-black' : 'border-white/20 bg-white/5 text-white/80 hover:border-white/50'
-                  }`}
-                >
-                  {c}
+              {query && (
+                <button type="button" onClick={() => setQuery('')} aria-label="Suche löschen" className="absolute right-2.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-paper hover:bg-white/25">
+                  <CloseIcon className="h-3.5 w-3.5" />
                 </button>
-              ))}
-            </div>
+              )}
+            </label>
+            <Segmented options={categories} value={cat} onChange={setCat} />
           </div>
-
-          <p className="mt-4 text-sm text-white/50" aria-live="polite">
-            {error && 'Die Produktliste konnte nicht geladen werden. Bitte versuchen Sie es später erneut.'}
-            {!error && !items && 'Produkte werden geladen …'}
-            {items && `${results.length.toLocaleString('de-DE')} Produkt${results.length === 1 ? '' : 'e'} gefunden`}
-          </p>
         </Reveal>
+
+        <p className="mt-5 px-2 text-sm text-mute" aria-live="polite">
+          {error && 'Die Produktliste konnte nicht geladen werden. Bitte versuchen Sie es später erneut.'}
+          {!error && !items && 'Produkte werden geladen …'}
+          {items && `${results.length.toLocaleString('de-DE')} Produkt${results.length === 1 ? '' : 'e'}`}
+        </p>
 
         {items && (
           <>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {results.slice(0, shown).map((p, i) => (
-                <li key={`${p.n}-${p.p}-${i}`} className="glass flex items-center gap-3 rounded-xl p-3">
-                  <ProductThumb product={p} size={56} />
+                <motion.li
+                  key={`${p.n}-${p.p}-${p.b || i}`}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, ease, delay: Math.min(i % PAGE, 18) * 0.02 }}
+                  className="glass flex items-center gap-3.5 rounded-[1.4rem] p-2.5 pr-3"
+                >
+                  <ProductThumb product={p} size={60} />
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-white" title={p.n}>{p.n}</p>
-                    <p className="mt-1 text-lg font-extrabold text-white">{euro.format(p.p)}</p>
+                    <p className="line-clamp-2 text-[15px] font-medium leading-snug text-paper" title={p.n}>{p.n}</p>
+                    <p className="mt-0.5 text-[15px] font-semibold tabular-nums text-paper/70">{euro.format(p.p)}</p>
                   </div>
                   <AddControl product={p} />
-                </li>
+                </motion.li>
               ))}
             </ul>
 
             {results.length === 0 && (
-              <p className="mt-8 text-center text-white/60">
+              <p className="mt-10 text-center text-mute">
                 Nichts gefunden? Fragen Sie uns einfach per{' '}
-                <a href={ORDER_HREF} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-4">WhatsApp</a>.
+                <a href={ORDER_HREF} target="_blank" rel="noopener noreferrer" className="font-medium text-paper underline underline-offset-4">WhatsApp</a>.
               </p>
             )}
 
             {results.length > shown && (
-              <div className="mt-8 text-center">
-                <button type="button" onClick={() => setShown((n) => n + PAGE)} className="btn-ghost rounded-xl border border-white/25 px-8 py-3 font-semibold text-white">
-                  Mehr anzeigen ({(results.length - shown).toLocaleString('de-DE')} weitere)
+              <div className="mt-10 text-center">
+                <button type="button" onClick={() => setShown((n) => n + PAGE)} className="btn-glass px-7 py-3 text-[15px]">
+                  Mehr anzeigen · {(results.length - shown).toLocaleString('de-DE')} weitere
                 </button>
               </div>
             )}
 
-            <p className="mt-8 text-center text-xs leading-relaxed text-white/40">
+            <p className="mt-10 text-center text-xs leading-relaxed text-mute/80">
               Preise und Verfügbarkeit können im Laden abweichen. Irrtümer und Preisänderungen vorbehalten.
               <br />
               Produktfotos:{' '}
-              <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">Open Food Facts</a>
-              {' '}(<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">CC BY-SA 3.0</a>), von den jeweiligen Mitwirkenden.
+              <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-paper">Open Food Facts</a>
+              {' '}(<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-paper">CC BY-SA 3.0</a>), von den jeweiligen Mitwirkenden.
             </p>
           </>
         )}
