@@ -116,20 +116,20 @@ export function emitCarLights(car, sys, roadY, opts = {}) {
   const brake = car.brake;
   for (const p of LIGHTS.head) {
     _v.set(p[0], p[1], p[2]).applyMatrix4(m);
-    const f = facing(m, cam, _v.x, _v.y, _v.z, 1);
+    const f = opts.noHead ? 0 : facing(m, cam, _v.x, _v.y, _v.z, 1);
     if (f > 0.01) {
-      sys.glows.add(_v.x, _v.y, _v.z, 0.34, headCol, 2.6 * f, 0.4 * f);
+      sys.glows.add(_v.x, _v.y, _v.z, 0.3, headCol, 1.8 * f, 0.4 * f);
       if (opts.streaks !== false) sys.streaks.add(_v.x, _v.y, _v.z, roadY + 0.04, headCol, 0.7 * f, 0.55);
     }
-    sys.glows.add(_v.x, _v.y, _v.z, 0.12, headCol, 1.2, 0);   // the lamp itself, seen from any side
+    if (!opts.noHead) sys.glows.add(_v.x, _v.y, _v.z, 0.12, headCol, 1.2, 0);   // the lamp itself, seen from any side
   }
-  const tailI = 1.5 + brake * 2.4;
+  const tailI = 1.3 + brake * 1.8;
   for (const p of LIGHTS.tail) {
     _v.set(p[0], p[1], p[2]).applyMatrix4(m);
     const f = facing(m, cam, _v.x, _v.y, _v.z, -1);
     if (f > 0.01) {
-      sys.glows.add(_v.x, _v.y, _v.z, 0.24 + brake * 0.1, TAIL_COL, tailI * f, brake * 0.3 * f);
-      if (opts.streaks !== false) sys.streaks.add(_v.x, _v.y, _v.z, roadY + 0.04, TAIL_COL, (0.35 + brake * 0.8) * f, 0.45);
+      sys.glows.add(_v.x, _v.y, _v.z, 0.24 + brake * 0.08, TAIL_COL, tailI * f, brake * 0.15 * f);
+      if (opts.streaks !== false) sys.streaks.add(_v.x, _v.y, _v.z, roadY + 0.04, TAIL_COL, (0.3 + brake * 0.5) * f, 0.4);
     }
   }
   // headlight beam on the road

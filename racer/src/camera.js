@@ -62,9 +62,10 @@ export class CameraRig {
     if (this.intro > 0) {
       this.intro = Math.max(0, this.intro - dt);
       const u = 1 - this.intro / this.introD; const e = u * u * (3 - 2 * u);
-      const ang = car.yaw + Math.PI * (1 - e) * 0.85 + 0.35 * (1 - e);
-      const r = lerp(6.5, 5.5, e);
-      const p = new THREE.Vector3(car.x + Math.sin(ang) * r, car.y + lerp(0.7, 1.85, e), car.z + Math.cos(ang) * r);
+      // front-left quarter -> side -> behind (never straight into the headlights)
+      const ang = car.yaw + 0.95 + (Math.PI - 0.95) * e;
+      const r = lerp(6.2, 5.5, e);
+      const p = new THREE.Vector3(car.x + Math.sin(ang) * r, car.y + lerp(0.9, 1.85, e), car.z + Math.cos(ang) * r);
       this.pos.lerp(p, 1 - e * e * 0.0);
       this.pos.copy(p.lerp(this.pos, e * e));
       this.look.set(car.x, car.y + 0.6, car.z);

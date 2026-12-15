@@ -31,7 +31,7 @@ export class Streaks {
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
       vertexShader: /* glsl */`
         attribute vec4 aPos; attribute vec4 aCol;
-        varying vec2 vUv; varying vec3 vCol; varying float vFogDepth; varying float vSeed;
+        varying vec2 vUv; varying vec3 vCol; varying float vFogDepth; varying float vSeed; varying float vCamD;
         void main() {
           vec3 L = aPos.xyz; float gy = aPos.w;
           vec2 toCam = cameraPosition.xz - L.xz; float D = length(toCam); toCam /= max(D, 0.001);
@@ -40,20 +40,23 @@ export class Streaks {
           float len = clamp(D * 0.42 + h * 1.2, 3.0, 70.0);
           vec2 side = vec2(-toCam.y, toCam.x);
           float w = aCol.w * (1.0 + D * 0.012);
-          float along = rp - len * 0.18 + position.y * len;    // starts slightly behind the mirror point
+          // from slightly behind the mirror point toward the viewer, but never under / past the camera
+          float far = rp - len * 0.18, near = min(rp + len * 0.82, D - 2.5);
+          float along = mix(far, near, position.y);
+          vCamD = D - along;
           vec2 p = L.xz + toCam * along + side * position.x * w;
           vec4 mv = viewMatrix * vec4(p.x, gy + 0.06, p.y, 1.0);
           mv.xyz *= 0.992;   // depth bias toward the eye (keeps the projected position) so banked roads don't swallow it
           gl_Position = projectionMatrix * mv;
           vUv = vec2(position.x * 2.0, position.y);
-          float fade = smoothstep(1.5, 6.0, D) * (1.0 - smoothstep(180.0, 320.0, D));
+          float fade = smoothstep(2.5, 13.0, D) * (1.0 - smoothstep(180.0, 320.0, D)) * step(far + 0.5, near);   // lights right next to the camera: no giant smear
           vCol = aCol.rgb * fade;
           vFogDepth = -mv.z; vSeed = L.x * 0.37 + L.z * 0.11;
         }`,
       fragmentShader: /* glsl */`
         ${FOG_PARS}
         uniform float uTime; uniform float uIntensity;
-        varying vec2 vUv; varying vec3 vCol; varying float vFogDepth; varying float vSeed;
+        varying vec2 vUv; varying vec3 vCol; varying float vFogDepth; varying float vSeed; varying float vCamD;
         ${NOISE}
         void main() {
           float x = vUv.x; float y = vUv.y;
@@ -61,7 +64,7 @@ export class Streaks {
           float along = smoothstep(0.0, 0.16, y) * pow(max(0.0, 1.0 - y), 1.6);
           float brk = 0.6 + 0.6 * vnoise(vec2(x * 3.0 + vSeed, y * 26.0 - uTime * 2.0));   // rain ripples break the smear up
           float core = exp(-x * x * 60.0) * smoothstep(0.08, 0.2, y) * (1.0 - y) * 0.9;
-          gl_FragColor = vec4(vCol * (across * along * brk + core) * uIntensity, 1.0);
+          gl_FragColor = vec4(vCol * (across * along * brk + core) * uIntensity * smoothstep(2.5, 11.0, vCamD), 1.0);
           ${FOG_APPLY_ADDITIVE}
         }`,
     });

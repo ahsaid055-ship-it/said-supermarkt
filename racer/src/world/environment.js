@@ -227,13 +227,13 @@ export function makeEnvironment(renderer, theme) {
   for (let i = 0; i < 46; i++) {
     const a = rnd() * Math.PI * 2, r = 30 + rnd() * 10, h = 2 + rnd() * 14;
     const w = 2 + rnd() * 6, hh = 1 + rnd() * 8;
-    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colors[(rnd() * colors.length) | 0]).multiplyScalar(0.6 + rnd() * 1.6), side: THREE.DoubleSide });
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colors[(rnd() * colors.length) | 0]).multiplyScalar(0.22 + rnd() * 0.7), side: THREE.DoubleSide });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), mat);
     q.position.set(Math.cos(a) * r, h - 3, Math.sin(a) * r); q.lookAt(0, h - 3, 0); scene.add(q);
   }
   // overhead street lights
   for (let i = 0; i < 6; i++) {
-    const q = new THREE.Mesh(new THREE.CircleGeometry(1.2, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(T === THEMES.coast ? 0xcfe3ff : 0xffc080).multiplyScalar(4) }));
+    const q = new THREE.Mesh(new THREE.CircleGeometry(1.2, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(T === THEMES.coast ? 0xcfe3ff : 0xffc080).multiplyScalar(2.6) }));
     q.position.set(Math.cos(i) * 12, 14, Math.sin(i * 1.7) * 12); q.lookAt(0, 0, 0); scene.add(q);
   }
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x050506 }));

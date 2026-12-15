@@ -44,7 +44,7 @@ export function buildRoad(track, theme) {
     uTime: { value: 0 }, uShoulder: { value: shoulderCol }, uMarkStyle: { value: markStyle },
     uLength: { value: track.L }, uRain: { value: 1 },
   };
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.0, envMapIntensity: 1.25 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.0, envMapIntensity: 0.75 });
   mat.onBeforeCompile = (sh2) => {
     Object.assign(sh2.uniforms, uniforms);
     sh2.vertexShader = sh2.vertexShader

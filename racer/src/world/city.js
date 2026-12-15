@@ -138,7 +138,7 @@ export function buildSigns(spots, atlas, streaks, rnd, glows) {
       const uvs = [[cell.u0, cell.v0], [cell.u0, cell.v1], [cell.u1, cell.v1], [cell.u1, cell.v0]];
       for (let k = 0; k < 4; k++) { pos.push(...pts[k]); uv.push(...uvs[k]); }
       idx.push(n, n + 1, n + 2, n, n + 2, n + 3, n, n + 2, n + 1, n, n + 3, n + 2); n += 4;
-      streaks.add(cx, cy, cz, sp.groundY, col, 0.9, 1.2);
+      streaks.add(cx, cy, cz, sp.groundY, col, 0.55, 1.2);
     } else {
       const w = sp.w, h = w / 4;
       const tx = sp.nz, tz = -sp.nx; // tangent so the quad faces +normal
@@ -147,7 +147,7 @@ export function buildSigns(spots, atlas, streaks, rnd, glows) {
       for (let k = 0; k < 4; k++) { pos.push(...pts[k]); uv.push(...uvs[k]); }
       // face the normal direction: wind CCW seen from +normal
       idx.push(n, n + 2, n + 1, n, n + 3, n + 2); n += 4;
-      streaks.add(sp.x, sp.y + h / 2, sp.z, sp.groundY, col, 1.0, Math.min(2.5, w * 0.22));
+      streaks.add(sp.x, sp.y + h / 2, sp.z, sp.groundY, col, 0.6, Math.min(2.5, w * 0.22));
       if (glows && rnd() < 0.3) glows.add(sp.x + sp.nx * 0.5, sp.y + h / 2, sp.z + sp.nz * 0.5, w * 0.35, col, 0.25);
     }
   }
@@ -305,7 +305,7 @@ export function buildBillboards(track, heightAt, atlas, sys, rnd, count = 3) {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, post, 8), frameMat); leg.position.set(x, y + post / 2, z);
     group.add(board, back, leg);
     const col = new THREE.Color(1, 0.9, 0.8);
-    sys.streaks.add(x, y + post + H / 2, z, track.py[i], col, 0.9, 3.0);
+    sys.streaks.add(x, y + post + H / 2, z, track.py[i], col, 0.55, 3.0);
     for (const f of [-0.33, 0.33]) { const v = new THREE.Vector3(f * W, -H / 2 - 0.4, 1.2).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw); sys.glows.add(x + v.x, y + post + H / 2 + v.y, z + v.z, 0.7, col, 2); }
   });
   return group;

@@ -31,7 +31,7 @@ const FinalShader = {
       vec2 d = f - c; d.y *= 1.0 + 0.6 * r3;
       float dist = length(d);
       float m = smoothstep(r, r * 0.65, dist) * smoothstep(0.0, 0.04, life) * (1.0 - smoothstep(0.75, 1.0, life));
-      m *= step(0.72, r3);
+      m *= step(0.78, r3);
       return vec3(d / r * m, m);
     }
     void main() {
@@ -58,7 +58,7 @@ const FinalShader = {
       vec3 cr = vec3(texture2D(tDiffuse, uv + dir * ca).r, 0.0, texture2D(tDiffuse, uv - dir * ca).b);
       col.r = mix(col.r, cr.r, 0.65); col.b = mix(col.b, cr.b, 0.65);
       // drop highlight / darker rim
-      col = col * (1.0 - dm * 0.06) + dm * 0.01;
+      col = mix(col, col * 1.04 + 0.008, dm);   // water lifts the image a touch (never darkens: that reads as dirt)
       // grading: teal shadows, warm highlights, a little extra saturation
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col += vec3(-0.004, 0.006, 0.018) * (1.0 - smoothstep(0.0, 0.5, l));
@@ -101,7 +101,7 @@ export class FX {
       this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.35, 1.35);
       // a single NaN/Inf pixel would be blurred into a big dark blob by the bloom mips: scrub them, and clamp fireflies
       const hp = this.bloom.materialHighPassFilter;
-      hp.fragmentShader = hp.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); ' + SCRUB + ' texel.rgb = min(texel.rgb, vec3(40.0));');
+      hp.fragmentShader = hp.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); ' + SCRUB + ' texel.rgb = min(texel.rgb, vec3(10.0));');
       this.composer.addPass(this.bloom);
     }
     const out = new OutputPass();

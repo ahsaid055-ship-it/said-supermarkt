@@ -137,7 +137,7 @@ class Game {
     this.headlight = null;
     if (this.q.name !== 'low') {
       // one real light: the player's headlights, so the road, barriers and cars ahead light up
-      const sp = new THREE.SpotLight(0xf2f5ff, 90, 110, 0.44, 0.6, 1.2);
+      const sp = new THREE.SpotLight(0xf2f5ff, 55, 110, 0.44, 0.6, 1.2);
       sp.position.set(0, 0.72, 2.0); sp.target.position.set(0, -0.4, 24);
       sp.layers.enable(1);
       this.playerVis.root.add(sp, sp.target); this.headlight = sp;
@@ -422,7 +422,7 @@ class Game {
     if (race) race.cars.forEach((c, k) => {
       const v = this.vis[k]; if (!v || !v.root.visible) return;
       const d = Math.hypot(c.x - cam.x, c.z - cam.z);
-      emitCarLights(v, L, c.y, { cam, streaks: d < 170, beam: d < 130, beamI: k === race.playerIndex ? 0.55 : 0.32 });
+      emitCarLights(v, L, c.y, { cam, streaks: d < 170, beam: d < 130, beamI: k === race.playerIndex ? 0.55 : 0.32, noHead: k === race.playerIndex && this.rig.mode >= 2 });
     });
     this.commitLights();
   }
@@ -498,6 +498,12 @@ class Game {
 
   render(dt) {
     const P = this.race ? this.race.player : null;
+    if (this.headlight) {
+      const m = this.playerVis.root.matrixWorld.elements, cp = this.camera.position;
+      const dx = cp.x - m[12], dz = cp.z - m[14], l = Math.hypot(dx, dz) || 1;
+      const front = clamp(((m[8] * dx + m[10] * dz) / l - 0.1) / 0.6, 0, 1);
+      this.headlight.intensity = 55 * (1 - 0.9 * front);
+    }
     this.world.update(dt, this.camera);
     // rain + splashes around the camera; drops light up in the player's headlight beams
     const m = this.playerVis.root.matrixWorld;

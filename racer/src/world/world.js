@@ -63,7 +63,7 @@ export class World {
     // gantry glow + accent reflection
     const acc = new THREE.Color(T.accent);
     const gp = this.gantry.pos;
-    streaks.add(gp.x, gp.y - 0.8, gp.z, track.py[0], acc, 1.2, 2.5);
+    streaks.add(gp.x, gp.y - 0.8, gp.z, track.py[0], acc, 0.6, 2.5);
     glows.add(gp.x, gp.y - 0.8, gp.z, 3.5, acc, 0.5, 1);
 
     // city
