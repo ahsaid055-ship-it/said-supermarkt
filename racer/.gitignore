@@ -1,0 +1,6 @@
+build/
+dist/
+dev/*.bundle.js
+# signing key for the APK: keep it out of git
+*.keystore
+*.jks

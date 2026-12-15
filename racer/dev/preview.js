@@ -1,0 +1,21 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(1200, 700); document.body.appendChild(r.domElement);
+r.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x111111);
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(35, 1200 / 700, 0.1, 100);
+const params = new URLSearchParams(location.search);
+const view = params.get('view') || 'front3q';
+const views = { front3q: [4.5, 1.6, 5.5], side: [7, 1, 0], rear: [-3, 2.2, -6], top: [0.01, 9, 0], wheel: [2.6, 0.6, 2.6] };
+cam.position.set(...views[view]); cam.lookAt(0, view === 'wheel' ? 0.3 : 0.5, view === 'wheel' ? 1.2 : 0);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: 0x333333 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder);
+l.load(params.get('file') || '/assets/car-hi.glb', (g) => {
+  scene.add(g.scene);
+  const names = []; g.scene.traverse(o => { if (o.isMesh) names.push(o.name + ':' + o.material.name); });
+  console.log('meshes', names.join(' | '));
+  r.render(scene, cam); window.__done = true;
+}, undefined, (e) => { console.log('ERR', e.message); window.__done = true; });
