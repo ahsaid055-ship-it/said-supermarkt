@@ -188,15 +188,15 @@ export default function Header() {
 export function CategoryNav() {
   const { showCatalog } = useShop()
   return (
-    <nav aria-label="Hauptnavigation" className="mx-auto hidden max-w-[84rem] items-center justify-between gap-6 px-8 pt-4 text-[14px] lg:flex xl:px-10">
-      <ul className="flex gap-6 xl:gap-8">
+    <nav aria-label="Hauptnavigation" className="mx-auto hidden max-w-[84rem] items-center justify-between gap-4 whitespace-nowrap px-8 pt-4 text-[13.5px] lg:flex xl:gap-6 xl:px-10 xl:text-[14px]">
+      <ul className="flex gap-4 xl:gap-8">
         {THEMES.map((t) => (
           <li key={t.id}>
             <button type="button" onClick={() => showCatalog({ filter: `thema:${t.id}` })} className="min-h-8 font-medium transition-opacity hover:opacity-55">{t.short}</button>
           </li>
         ))}
       </ul>
-      <ul className="flex gap-6 text-mute">
+      <ul className="flex gap-4 text-mute xl:gap-6">
         {[['Paketshop', 'paketshop'], ['Unser Markt', 'markt'], ['Kontakt', 'kontakt']].map(([label, id]) => (
           <li key={id}><a href={`#${id}`} onClick={(e) => { e.preventDefault(); scrollToId(id) }} className="inline-flex min-h-8 items-center transition-colors hover:text-ink">{label}</a></li>
         ))}
