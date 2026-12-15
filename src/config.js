@@ -1,5 +1,6 @@
 export const PHONE_DISPLAY = '+49 178 5788505'
 export const PHONE_HREF = 'tel:+491785788505'
+export const EMAIL = 'saidsaidahmad821@gmail.com' // nur fürs Impressum (§ 5 DDG)
 export const WA_BASE = 'https://wa.me/491785788505'
 export const WA_HELLO = `${WA_BASE}?text=${encodeURIComponent('Hallo Said Supermarkt, ich habe eine Frage:')}`
 

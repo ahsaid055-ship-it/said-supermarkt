@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { CITY, PHONE_DISPLAY, PHONE_HREF, STREET } from '../config.js'
+import { CITY, EMAIL, PHONE_DISPLAY, PHONE_HREF, STREET } from '../config.js'
 import { useDialog } from '../lib/useDialog.js'
 import { useShop } from '../shop.jsx'
 import { CloseIcon } from './Icons.jsx'
@@ -26,7 +26,10 @@ function Impressum() {
       <H>Angaben gemäß § 5 DDG</H>
       <Provider />
       <H>Kontakt</H>
-      <P>Telefon: <Phone /></P>
+      <P>
+        Telefon: <Phone /><br />
+        E-Mail: <a href={`mailto:${EMAIL}`} className="text-ink underline decoration-black/25 underline-offset-[3px] [overflow-wrap:anywhere]">{EMAIL}</a>
+      </P>
       <H>Bildnachweise</H>
       <P>
         Produktfotos: <A href="https://world.openfoodfacts.org">Open Food Facts</A> und Mitwirkende,{' '}
@@ -65,10 +68,10 @@ function Datenschutz() {
         übertragen. Die Speicherung ist für die von Ihnen gewünschte Funktion nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Sie löschen sie, indem Sie den
         Warenkorb leeren oder die Website-Daten im Browser entfernen.
       </P>
-      <H>Bestellen per WhatsApp oder Telefon</H>
+      <H>Kontakt per WhatsApp, Telefon oder E-Mail</H>
       <P>
-        Beides ist freiwillig. Erst wenn Sie in WhatsApp auf Senden tippen, erhalten wir Ihre Telefonnummer, Ihren Profilnamen und den Inhalt der
-        Nachricht. Bei einem Anruf sehen wir Ihre Nummer, sofern Sie sie übermitteln. Wir nutzen die Angaben nur, um Ihre Anfrage oder
+        Der Kontakt ist freiwillig. Erst wenn Sie in WhatsApp auf Senden tippen, erhalten wir Ihre Telefonnummer, Ihren Profilnamen und den Inhalt der
+        Nachricht. Bei einem Anruf sehen wir Ihre Nummer, sofern Sie sie übermitteln, bei einer E-Mail Ihre Adresse und den Inhalt. Wir nutzen die Angaben nur, um Ihre Anfrage oder
         Vorbestellung zu bearbeiten (Art. 6 Abs. 1 lit. b DSGVO), und löschen sie, sobald sie dafür nicht mehr gebraucht werden und keine
         gesetzliche Aufbewahrungspflicht besteht. Anbieter von WhatsApp in der EU ist die WhatsApp Ireland Limited. Es gilt deren{' '}
         <A href="https://www.whatsapp.com/legal/privacy-policy-eea">Datenschutzrichtlinie</A>. Wenn Sie das nicht möchten, rufen Sie uns an oder
