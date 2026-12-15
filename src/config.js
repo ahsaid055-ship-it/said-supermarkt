@@ -10,7 +10,7 @@ export const MAPS_HREF = 'https://maps.google.com/?q=Frankfurter+Straße+4,+4514
 
 // Öffnungszeiten, jeden Tag gleich (Stunden, Ortszeit Essen). Auch in index.html (JSON-LD) eintragen.
 export const OPEN_HOUR = 9
-export const CLOSE_HOUR = 23
+export const CLOSE_HOUR = 24
 
 // Ab diesem Warenwert (in Cent) packen wir vorab fertig
 export const EXPRESS_CENTS = 2500
