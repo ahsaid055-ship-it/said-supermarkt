@@ -1,19 +1,26 @@
 export const PHONE_DISPLAY = '+49 178 5788505'
 export const PHONE_HREF = 'tel:+491785788505'
-// "Jetzt bestellen" öffnet WhatsApp mit vorbereiteter Nachricht.
-export const ORDER_HREF = 'https://wa.me/491785788505?text=Hallo%20Said%20Supermarkt%2C%20ich%20m%C3%B6chte%20gerne%20etwas%20bestellen%3A'
+export const WA_BASE = 'https://wa.me/491785788505'
+export const WA_HELLO = `${WA_BASE}?text=${encodeURIComponent('Hallo Said Supermarkt, ich habe eine Frage:')}`
 
-// Direct WhatsApp send URL (the wa.me short link re-encodes the text and breaks emoji/symbols).
-export const WA_SEND = 'https://api.whatsapp.com/send/?phone=491785788505&type=phone_number&app_absent=0'
+export const STREET = 'Frankfurter Straße 4'
+export const CITY = '45145 Essen'
+export const MAPS_HREF = 'https://maps.google.com/?q=Frankfurter+Straße+4,+45145+Essen'
 
-export const ADDRESS_LINES = ['Frankfurter Straße 4', '45145 Essen-Frohnhausen']
-export const HOURS = 'Täglich 9:00 – 24:00 Uhr'
-export const MAPS_HREF = 'https://www.google.com/maps/search/?api=1&query=Frankfurter+Stra%C3%9Fe+4+45145+Essen'
+// Öffnungszeiten, jeden Tag gleich (Stunden, Ortszeit Essen). Auch in index.html (JSON-LD) eintragen.
+export const OPEN_HOUR = 9
+export const CLOSE_HOUR = 23
 
-export const NAV_LINKS = [
-  { label: 'Sortiment', href: '#sortiment' },
-  { label: 'Produkte', href: '#produkte' },
-  { label: 'Paketshop', href: '#paketshop' },
-  { label: 'Über uns', href: '#ueber-uns' },
-  { label: 'Kontakt', href: '#kontakt' },
-]
+// Ab diesem Warenwert (in Cent) packen wir vorab fertig
+export const EXPRESS_CENTS = 2500
+
+const img = (id, w, h) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=75`
+export const unsplash = (id, w, h) => ({ src: img(id, w, h), srcSet: `${img(id, w, h)} 1x, ${img(id, Math.round(w * 1.7), Math.round(h * 1.7))} 2x` })
+export const PHOTOS = {
+  hero: '1596040033229-a9821ebd058d',
+  frisch: '1597362925123-77861d3fbac7',
+  persisch: '1506368249639-73a05d6f6488',
+  halal: '1603360946369-dc9bb6258143',
+  asia: '1569718212165-3a8278d5f624',
+  getraenke: '1497534446932-c925b458314e',
+}

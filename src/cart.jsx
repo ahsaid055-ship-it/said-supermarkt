@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from 'react'
-import { WA_SEND } from './config.js'
+import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react'
+import { CITY, EXPRESS_CENTS, STREET, WA_BASE } from './config.js'
+import { formatName } from './lib/format.js'
+import { HOURS_RANGE } from './lib/hours.js'
 
 export const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
 export const itemKey = (p) => `${p.n}|${Number(p.p).toFixed(2)}`
@@ -7,34 +9,30 @@ export const MAX_LINES = 40
 export const MAX_QTY = 99
 
 const STORAGE_KEY = 'said-warenkorb-v1'
-const CartContext = createContext(null)
+const CartState = createContext(null)
+const CartActions = createContext(null)
+const clamp = (q) => Math.max(1, Math.min(MAX_QTY, q))
 
 function reducer(state, action) {
   switch (action.type) {
-    case 'hydrate':
-      return { lines: action.lines }
     case 'add': {
       const key = itemKey(action.item)
-      const found = state.lines.find((l) => l.key === key)
-      if (found) {
-        return { lines: state.lines.map((l) => (l.key === key ? { ...l, qty: Math.min(MAX_QTY, l.qty + 1) } : l)) }
+      if (state.lines.some((l) => l.key === key)) {
+        return { ...state, added: state.added + 1, lines: state.lines.map((l) => (l.key === key ? { ...l, qty: clamp(l.qty + action.qty) } : l)) }
       }
-      if (state.lines.length >= MAX_LINES) return state
+      if (state.lines.length >= MAX_LINES) return { ...state, limit: state.limit + 1 }
       const { n, p, c, b } = action.item
-      return { lines: [...state.lines, { key, n, p, c, b, qty: 1 }] }
+      return { ...state, added: state.added + 1, lines: [...state.lines, { key, n, p, c, b, qty: clamp(action.qty) }] }
     }
-    case 'inc':
-      return { lines: state.lines.map((l) => (l.key === action.key ? { ...l, qty: Math.min(MAX_QTY, l.qty + 1) } : l)) }
-    case 'dec':
+    case 'change':
       return {
-        lines: state.lines
-          .map((l) => (l.key === action.key ? { ...l, qty: l.qty - 1 } : l))
-          .filter((l) => l.qty > 0),
+        ...state,
+        lines: state.lines.map((l) => (l.key === action.key ? { ...l, qty: Math.min(MAX_QTY, l.qty + action.by) } : l)).filter((l) => l.qty > 0),
       }
     case 'remove':
-      return { lines: state.lines.filter((l) => l.key !== action.key) }
+      return { ...state, lines: state.lines.filter((l) => l.key !== action.key) }
     case 'clear':
-      return { lines: [] }
+      return { ...state, lines: [] }
     default:
       return state
   }
@@ -60,81 +58,74 @@ function loadLines() {
   }
 }
 
-// total in cents (avoids floating point errors like 0.1 + 0.2)
+// in Cent rechnen, damit 0,1 + 0,2 nicht 0,30000000000000004 ergibt
 export const lineCents = (l) => Math.round(l.p * 100) * l.qty
 
-// Plain characters only (• × – €, *bold*): WhatsApp keeps these intact on every phone.
+// Nur Zeichen, die WhatsApp auf jedem Handy zeigt (• × – €, *fett*), keine Emojis: wa.me zerstört sie.
 export function buildOrderMessage(lines, { name = '', note = '' } = {}) {
-  const total = lines.reduce((s, l) => s + lineCents(l), 0) / 100
+  const cents = lines.reduce((s, l) => s + lineCents(l), 0)
   const pieces = lines.reduce((s, l) => s + l.qty, 0)
   const rows = lines.map((l) => {
     const sum = euro.format(lineCents(l) / 100)
-    return l.qty > 1 ? `• ${l.qty}× ${l.n} – ${sum} (je ${euro.format(l.p)})` : `• 1× ${l.n} – ${sum}`
+    return l.qty > 1 ? `• ${l.qty}× ${formatName(l.n)} – ${sum} (je ${euro.format(l.p)})` : `• 1× ${formatName(l.n)} – ${sum}`
   })
   const parts = [
     'Hallo Said Supermarkt,',
-    'ich möchte gerne Folgendes bestellen:',
+    'ich möchte gerne zur Abholung vorbestellen:',
     '',
     ...rows,
     '',
-    `*Gesamt: ${euro.format(total)}* (${pieces} Artikel, inkl. MwSt.)`,
+    `*Gesamt: ${euro.format(cents / 100)}* (${pieces} Artikel, inkl. MwSt.)`,
+    '',
+    `Abholung: ${STREET}, ${CITY} (täglich ${HOURS_RANGE})`,
   ]
+  if (cents >= EXPRESS_CENTS) parts.push('Express-Abholung: bitte vorab fertig packen.')
   const cleanName = name.replace(/[*_~]/g, '').trim().slice(0, 60)
   const cleanNote = note.trim().slice(0, 300)
-  if (cleanName || cleanNote) parts.push('')
   if (cleanName) parts.push(`Name: ${cleanName}`)
   if (cleanNote) parts.push(`Anmerkung: ${cleanNote}`)
-  parts.push('', 'Bitte bestätigen Sie mir die Verfügbarkeit. Vielen Dank!')
+  parts.push('', 'Bitte bestätigen Sie mir kurz die Verfügbarkeit. Vielen Dank!')
   return parts.join('\n')
 }
-
-export const buildOrderHref = (lines, extra) => `${WA_SEND}&text=${encodeURIComponent(buildOrderMessage(lines, extra))}`
+export const buildOrderHref = (lines, extra) => `${WA_BASE}?text=${encodeURIComponent(buildOrderMessage(lines, extra))}`
 
 export function CartProvider({ children }) {
-  // load the saved cart synchronously, so the save effect below never writes an empty cart over it
-  const [state, dispatch] = useReducer(reducer, null, () => ({ lines: loadLines() }))
+  const [state, dispatch] = useReducer(reducer, null, () => ({ lines: loadLines(), added: 0, limit: 0 }))
   const [open, setOpen] = useState(false)
-  const [flights, setFlights] = useState([])
-  const [limitHit, setLimitHit] = useState(false)
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.lines)) } catch { /* private mode etc. */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.lines)) } catch { /* privater Modus */ }
   }, [state.lines])
 
-  const add = useCallback((item, rect) => {
-    const exists = state.lines.some((l) => l.key === itemKey(item))
-    if (!exists && state.lines.length >= MAX_LINES) { setLimitHit(true); return }
-    dispatch({ type: 'add', item })
-    if (rect) {
-      setFlights((f) => [...f, { id: `${Date.now()}-${Math.random()}`, x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }])
-    }
-  }, [state.lines])
+  // Aktionen bleiben stabil, damit nicht bei jedem Klick alle Produktkarten neu zeichnen
+  const actions = useMemo(() => ({
+    add: (item, qty = 1) => dispatch({ type: 'add', item, qty }),
+    change: (key, by) => dispatch({ type: 'change', key, by }),
+    remove: (key) => dispatch({ type: 'remove', key }),
+    clear: () => dispatch({ type: 'clear' }),
+    setOpen,
+  }), [])
 
   const value = useMemo(() => {
-    const count = state.lines.reduce((s, l) => s + l.qty, 0)
-    const totalCents = state.lines.reduce((s, l) => s + lineCents(l), 0)
+    const cents = state.lines.reduce((s, l) => s + lineCents(l), 0)
     return {
       lines: state.lines,
-      count,
-      total: totalCents / 100,
-      open, setOpen,
-      flights,
-      endFlight: (id) => setFlights((f) => f.filter((x) => x.id !== id)),
-      limitHit, clearLimit: () => setLimitHit(false),
-      qtyOf: (item) => state.lines.find((l) => l.key === itemKey(item))?.qty || 0,
-      add,
-      inc: (key) => dispatch({ type: 'inc', key }),
-      dec: (key) => dispatch({ type: 'dec', key }),
-      remove: (key) => dispatch({ type: 'remove', key }),
-      clear: () => dispatch({ type: 'clear' }),
+      qtyByKey: new Map(state.lines.map((l) => [l.key, l.qty])),
+      count: state.lines.reduce((s, l) => s + l.qty, 0),
+      cents,
+      total: cents / 100,
+      added: state.added,
+      limit: state.limit,
+      open,
     }
-  }, [state.lines, open, flights, limitHit, add])
+  }, [state, open])
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+  return (
+    <CartActions.Provider value={actions}>
+      <CartState.Provider value={value}>{children}</CartState.Provider>
+    </CartActions.Provider>
+  )
 }
 
-export function useCart() {
-  const ctx = useContext(CartContext)
-  if (!ctx) throw new Error('useCart must be used inside <CartProvider>')
-  return ctx
-}
+export const useCart = () => useContext(CartState)
+export const useCartActions = () => useContext(CartActions)

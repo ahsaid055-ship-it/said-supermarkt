@@ -23,13 +23,20 @@ const cache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')
 const rejectPath = resolve(root, 'tools', 'image-reject.json')
 const reject = new Set(existsSync(rejectPath) ? JSON.parse(readFileSync(rejectPath, 'utf8')) : [])
 
+// "q" ranks the photos on the site: 2 = clean white background (shown first), 0 = very narrow or wide crop (shown last)
+const quality = JSON.parse(readFileSync(resolve(root, 'tools', 'image-quality.json'), 'utf8'))
+const clean = new Set(quality.clean)
+const odd = new Set(quality.odd)
+
 const { items, stats } = readItems(csvPath)
 let withImage = 0
 const out = items
   .map(({ n, c, p, barcode }) => {
     const hasImg = cache[barcode]?.ok && !reject.has(barcode) && existsSync(resolve(root, 'public', 'img', 'p', `${barcode}.jpg`))
     if (hasImg) withImage++
-    return hasImg ? { n, c, p, b: barcode } : { n, c, p }
+    if (!hasImg) return { n, c, p }
+    const q = clean.has(barcode) ? 2 : odd.has(barcode) ? 0 : undefined
+    return { n, c, p, b: barcode, ...(q !== undefined && { q }) }
   })
   .sort((a, b) => a.n.localeCompare(b.n, 'de'))
 

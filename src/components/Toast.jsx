@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PHONE_DISPLAY } from '../config.js'
+import { PhoneIcon } from './Icons.jsx'
 
 const EVENT = 'said:toast'
 
@@ -51,7 +52,7 @@ export default function ToastHost() {
   }, [])
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[70] sm:bottom-6 flex justify-center px-4" aria-live="polite" role="status">
+    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[70] flex justify-center px-4" aria-live="polite" role="status">
       <AnimatePresence>
         {id && (
           <motion.div
@@ -60,10 +61,10 @@ export default function ToastHost() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="glass-strong pointer-events-auto max-w-md rounded-3xl px-5 py-3.5 text-sm font-medium text-paper"
+            className="pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-3 pl-4 pr-5 text-[14px] font-medium text-white shadow-[0_20px_40px_-16px_rgba(0,0,0,0.5)]"
           >
-            <span className="mr-2 text-paper/80">✓</span>
-            {toast.copied ? `Nummer kopiert: ${PHONE_DISPLAY}` : `Unsere Nummer: ${PHONE_DISPLAY}`} – Jetzt anrufen oder per WhatsApp bestellen
+            <PhoneIcon className="h-4 w-4 shrink-0" />
+            <span>{PHONE_DISPLAY}{toast.copied && <span className="text-white/70"> ist kopiert</span>}</span>
           </motion.div>
         )}
       </AnimatePresence>

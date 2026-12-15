@@ -1,55 +1,43 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
-import { SectionHead, Stagger, StaggerItem } from './Reveal.jsx'
+import { motion } from 'framer-motion'
 
-const values = [
-  { title: 'Große Vielfalt', text: 'Ein echter Mix Markt: persische, afghanische, indische, pakistanische, koreanische, asiatische und internationale Produkte.' },
-  { title: 'Persönlich & herzlich', text: 'Wir beraten gern und helfen Ihnen, genau das Richtige zu finden.' },
-  { title: 'Alles an einem Ort', text: 'Lebensmittel, Getränke, Haushaltsartikel und Paketservice unter einem Dach.' },
-]
-
-const photos = [
-  { src: '/images/laden-aussen.png', alt: 'Außenansicht von Said Supermarkt mit Leuchtschrift und GLS-Paketshop-Schild', caption: 'Unser Laden in der Frankfurter Straße' },
-  { src: '/images/laden-regal.png', alt: 'Kassenbereich und Regale mit Snacks und Süßigkeiten im Said Supermarkt', caption: 'Snacks, Süßigkeiten & mehr direkt an der Kasse' },
-]
-
-function Photo({ p, i }) {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const scale = useTransform(scrollYProgress, [0, 1], [1.15, 1])
-  const y = useTransform(scrollYProgress, [0, 1], [i ? 40 : 0, i ? -20 : 0])
-  return (
-    <motion.figure ref={ref} style={{ y }} className="glass overflow-hidden rounded-[1.75rem] p-2">
-      <div className="aspect-[3/4] overflow-hidden rounded-[1.35rem]">
-        <motion.img style={{ scale }} src={p.src} alt={p.alt} loading="lazy" className="h-full w-full object-cover" />
-      </div>
-      <figcaption className="px-3 pb-2 pt-3 text-[14px] text-mute">{p.caption}</figcaption>
-    </motion.figure>
-  )
-}
+const rise = (delay) => ({
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '0px 0px -60px 0px' },
+  transition: { type: 'spring', stiffness: 110, damping: 22, delay },
+})
 
 export default function About() {
   return (
-    <section id="ueber-uns" className="px-4 py-20 sm:px-6 md:py-28">
-      <div className="mx-auto max-w-6xl">
-        <SectionHead
-          eyebrow="Über uns"
-          title="Ihr Mix Markt mit Weltgeschmack."
-          text="Said Supermarkt vereint Spezialitäten aus Persien, Afghanistan, Indien, Pakistan, Korea und ganz Asien mit internationalen Lebensmitteln – und ist gleichzeitig Ihr GLS & DPD Paketshop."
-        />
-
-        <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-2">
-          {photos.map((p, i) => <Photo key={p.src} p={p} i={i} />)}
+    <section id="markt" className="mx-auto max-w-[84rem] px-4 pt-24 sm:px-6 lg:px-8 lg:pt-36">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16">
+        <div>
+          <h2 className="text-[2rem] font-semibold leading-[1.06] tracking-[-0.035em] sm:text-5xl">Unser Markt in Frohnhausen</h2>
+          <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-mute">
+            Said Supermarkt liegt in der Frankfurter Straße 4. Bei uns stehen Torshi und Khiarshor neben Ramen, Reis im 5-Kilo-Sack neben
+            Safran im 1-Gramm-Päckchen und kalter Doogh neben der Cola.
+          </p>
+          <p className="mt-4 max-w-[34rem] text-[17px] leading-relaxed text-mute">
+            Sie kennen ein Rezept, aber nicht den deutschen Namen der Zutat? Sagen Sie uns, wie sie bei Ihnen zu Hause heißt. Wir zeigen Ihnen
+            das richtige Regal.
+          </p>
         </div>
 
-        <Stagger className="mt-16 grid gap-10 border-t hairline pt-12 md:grid-cols-3">
-          {values.map((v) => (
-            <StaggerItem key={v.title}>
-              <h3 className="text-xl font-semibold tracking-[-0.02em] text-paper">{v.title}</h3>
-              <p className="mt-2 leading-relaxed text-mute">{v.text}</p>
-            </StaggerItem>
-          ))}
-        </Stagger>
+        {/* Fotos höchstens in ihrer echten Größe, damit sie scharf bleiben */}
+        <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-end gap-3 sm:gap-5 lg:justify-self-end">
+          <motion.figure {...rise(0)} className="group max-w-[21rem]">
+            <div className="zoom aspect-[3/4] rounded-[1.6rem] bg-sand sm:rounded-[2rem]">
+              <img src="/images/laden-aussen.png" width="339" height="455" loading="lazy" alt="Schaufenster und Eingang von Said Supermarkt am Abend, daneben das GLS-Schild" className="h-full w-full object-cover" />
+            </div>
+            <figcaption className="mt-3 px-1 text-[13.5px] leading-snug text-mute">Frankfurter Straße 4, am Abend</figcaption>
+          </motion.figure>
+          <motion.figure {...rise(0.08)} className="group max-w-[25rem] lg:pb-10">
+            <div className="zoom aspect-[6/5] rounded-[1.6rem] bg-sand sm:rounded-[2rem]">
+              <img src="/images/laden-regal.png" width="397" height="528" loading="lazy" alt="Regal an der Kasse mit Snacks, Riegeln und Süßigkeiten" className="h-full w-full object-cover object-bottom" />
+            </div>
+            <figcaption className="mt-3 px-1 text-[13.5px] leading-snug text-mute">Snacks und Süßes direkt an der Kasse</figcaption>
+          </motion.figure>
+        </div>
       </div>
     </section>
   )

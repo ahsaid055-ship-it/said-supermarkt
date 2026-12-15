@@ -1,59 +1,42 @@
-import { useEffect } from 'react'
 import { MotionConfig } from 'framer-motion'
-import Lenis from 'lenis'
-import Background from './components/Background.jsx'
-import Navbar from './components/Navbar.jsx'
-import Hero from './components/Hero.jsx'
-import ProductMarquee from './components/ProductMarquee.jsx'
-import Highlights from './components/Highlights.jsx'
-import Sortiment from './components/Sortiment.jsx'
-import Produkte from './components/Produkte.jsx'
-import Paketshop from './components/Paketshop.jsx'
+import { CartProvider } from './cart.jsx'
+import { ShopProvider } from './shop.jsx'
 import About from './components/About.jsx'
+import CartDrawer from './components/CartDrawer.jsx'
+import Catalog from './components/Catalog.jsx'
 import Faq from './components/Faq.jsx'
 import Footer from './components/Footer.jsx'
+import Header, { CategoryNav } from './components/Header.jsx'
+import Hero, { ThemeTiles } from './components/Hero.jsx'
+import LegalDialog from './components/LegalDialog.jsx'
+import ProductDialog from './components/ProductDialog.jsx'
+import Service from './components/Service.jsx'
 import ToastHost from './components/Toast.jsx'
-import Warenkorb from './components/Warenkorb.jsx'
-import { CartProvider } from './cart.jsx'
+import TopBar from './components/TopBar.jsx'
 
 export default function App() {
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const lenis = new Lenis({ duration: 1.1, smoothWheel: true, anchors: { offset: -80 } })
-    window.__lenis = lenis
-    let raf
-    const loop = (t) => {
-      lenis.raf(t)
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => {
-      cancelAnimationFrame(raf)
-      lenis.destroy()
-      delete window.__lenis
-    }
-  }, [])
-
   return (
     <MotionConfig reducedMotion="user">
       <CartProvider>
-        <div className="relative min-h-screen">
-          <Background />
-          <Navbar />
-          <main className="relative z-10">
+        <ShopProvider>
+          <a href="#sortiment" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white">Zum Sortiment springen</a>
+          <TopBar />
+          <Header />
+          <CategoryNav />
+          <main>
             <Hero />
-            <ProductMarquee />
-            <Highlights />
-            <Produkte />
-            <Sortiment />
-            <Paketshop />
+            <ThemeTiles />
+            <Catalog />
             <About />
+            <Service />
             <Faq />
           </main>
           <Footer />
+          <ProductDialog />
+          <CartDrawer />
+          <LegalDialog />
           <ToastHost />
-          <Warenkorb />
-        </div>
+        </ShopProvider>
       </CartProvider>
     </MotionConfig>
   )
