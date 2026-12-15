@@ -44,6 +44,10 @@ The first build creates a signing key at `android/debug.keystore`, which is kept
 - `dev/play.mjs`: headless smoke test of the built game. It walks through the menus, runs a race and saves screenshots.
 - `dev/diag.mjs`: freezes a race moment and screenshots it with single effects toggled.
 - `dev/sim.mjs`: headless AI race on every track, for checking physics and AI.
+- `dev/func.mjs`: functional checks: touch driving, the Android back button in every screen, pause and resume, settings changes, restart and quit.
+- `dev/bridge.mjs`: checks the app-only paths (Exit button, vibration) against a stand-in for the Android bridge.
+
+A ready-built APK is in `release/LS-Nights.apk`.
 
 ## Credits
 

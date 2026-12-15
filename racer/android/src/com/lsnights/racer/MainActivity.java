@@ -8,11 +8,13 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -33,6 +35,7 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
+    private boolean resumed;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -48,6 +51,11 @@ public class MainActivity extends Activity {
             w.setAttributes(lp);
         }
 
+        createWebView();
+        hideSystemUi();
+    }
+
+    private void createWebView() {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         WebSettings s = web.getSettings();
@@ -84,9 +92,25 @@ public class MainActivity extends Activity {
                             new ByteArrayInputStream(new byte[0]));
                 }
             }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // The page's renderer died: it crashed, or Android reclaimed its memory while
+                // the game was in the background. Unhandled, that kills the whole app, so
+                // throw this WebView away and start the game again in a fresh one.
+                if (view != web) return true;
+                web = null;
+                ViewGroup parent = (ViewGroup) view.getParent();
+                if (parent != null) parent.removeView(view);
+                view.destroy();
+                if (!isFinishing() && !isDestroyed()) {
+                    createWebView();
+                    if (!resumed) web.onPause(); // stay quiet until the player comes back
+                }
+                return true;
+            }
         });
         setContentView(web);
-        hideSystemUi();
         web.loadUrl("https://" + HOST + "/index.html");
     }
 
@@ -139,6 +163,7 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         // the game decides: close a menu, pause the race, or ask to quit
+        if (web == null) { finish(); return; }
         web.evaluateJavascript("window.__onAndroidBack ? window.__onAndroidBack() : 'exit'", value -> {
             if (value != null && value.contains("exit")) finish();
         });
@@ -146,6 +171,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        resumed = false;
         if (web != null) {
             web.evaluateJavascript("window.__onAndroidPause && window.__onAndroidPause()", null);
             web.onPause();
@@ -156,6 +182,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
         if (web != null) {
             web.onResume();
             web.evaluateJavascript("window.__onAndroidResume && window.__onAndroidResume()", null);

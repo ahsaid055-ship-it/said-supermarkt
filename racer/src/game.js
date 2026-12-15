@@ -410,7 +410,8 @@ class Game {
       v.root.rotation.set(c.pitchRoad, c.yaw, c.rollRoad, 'YXZ');
       v.pose(c.delta, c.spin, c.roll, c.pitch, c.susp);
       v.setBrake(c.brakeIn > 0.1 || (c.hand && c.speed > 2) ? 1 : 0);
-      v.root.visible = Math.hypot(c.x - cam.x, c.z - cam.z) < 280;
+      const dc = Math.hypot(c.x - cam.x, c.z - cam.z);
+      v.root.visible = dc < 280 && (k === race.playerIndex || dc > 2.7 || Math.abs(c.y + 0.7 - cam.y) > 1.6);   // never render a rival around the camera
       v.root.updateMatrixWorld(true);
     });
     this.emitLights();

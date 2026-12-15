@@ -1,5 +1,5 @@
 // Controls: keyboard, on-screen touch buttons, tilt steering, steering slider, gamepad.
-import { clamp } from './util.js';
+import { clamp, vibrate } from './util.js';
 
 export class Input {
   constructor(settings) {
@@ -32,7 +32,7 @@ export class Input {
   bindTouch(root) {
     const press = (el, on) => {
       const k = el.dataset.ctl; if (!k) return;
-      if (k in this.touch) { this.touch[k] = on ? 1 : 0; el.classList.toggle('on', !!on); if (on && navigator.vibrate && this.settings.get('vibration')) try { navigator.vibrate(8); } catch (e) { /* */ } }
+      if (k in this.touch) { this.touch[k] = on ? 1 : 0; el.classList.toggle('on', !!on); if (on && this.settings.get('vibration')) vibrate(8); }
       else if (on) this.emit(k);
     };
     const active = new Map();   // pointerId -> element

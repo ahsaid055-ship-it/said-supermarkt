@@ -134,7 +134,7 @@ export function buildRoad(track, theme) {
           float vd = length(vWPos - cameraPosition);
           vec2 gr = vec2(vnoise(wp * 9.0 + 1.3) - 0.5, vnoise(wp * 9.0 + 8.1) - 0.5) * 0.35 * (1.0 - roadPud);
           vec2 rp = vec2(0.0);
-          if (roadPud > 0.02 && vd < 45.0) rp = ripples(wp * 2.2, uTime) * roadPud * uRain * (1.0 - vd / 45.0) * 0.9;
+          if (roadPud > 0.02 && vd < 45.0) rp = ripples(wp * 3.4, uTime) * roadPud * uRain * (1.0 - vd / 45.0) * 0.5;
           vec2 gsum = gr * (1.0 - smoothstep(10.0, 60.0, vd)) + rp;
           vec3 gv = (viewMatrix * vec4(gsum.x, 0.0, gsum.y, 0.0)).xyz;
           normal = normalize(normal - gv);
