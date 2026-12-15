@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Burger Catch - Said Supermarkt</title>
+<style>
+*{margin:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#f3ede4;font-family:'Helvetica Neue',Arial,sans-serif;touch-action:none;overscroll-behavior:none}
+canvas{display:block;width:100vw;height:100dvh}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#f3ede4ee;color:#1c1c1c;padding:24px}
+.ov h1{font-size:34px;letter-spacing:6px;text-transform:uppercase}
+.ov .bar{width:50px;height:4px;background:#e2231a;margin:16px 0}
+.ov p{color:#7a7066;letter-spacing:2px;text-transform:uppercase;font-size:14px;line-height:1.8}
+.ov button{margin-top:28px;padding:16px 44px;font-size:18px;letter-spacing:3px;text-transform:uppercase;border:0;border-radius:40px;background:#e2231a;color:#fff}
+.hide{display:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="ov" id="ov">
+  <h1 id="t">Said Supermarkt</h1><div class="bar"></div>
+  <p id="m">Drag to move the basket<br>Catch 🍔 burgers · Dodge 🥒 pickles</p>
+  <button id="go">Play</button>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
+let W,H,dpr;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+let best=+localStorage.getItem('burgerBest')||0;
+let basket,items,score,lives,running,last,spawn,speed,flash;
+function reset(){basket={x:W/2,w:Math.min(110,W*.28),h:34};items=[];score=0;lives=3;spawn=0;speed=170;flash=0;running=true;last=performance.now()}
+function move(x){if(running)basket.x=Math.max(basket.w/2,Math.min(W-basket.w/2,x))}
+addEventListener('touchstart',e=>move(e.touches[0].clientX),{passive:true});
+addEventListener('touchmove',e=>{e.preventDefault();move(e.touches[0].clientX)},{passive:false});
+addEventListener('mousemove',e=>move(e.clientX));
+function loop(t){
+  const dt=Math.min((t-last)/1000,.05);last=t;
+  ctx.fillStyle='#f3ede4';ctx.fillRect(0,0,W,H);
+  if(running){
+    spawn-=dt;speed+=dt*3;
+    if(spawn<=0){spawn=Math.max(.35,.9-score*.01);items.push({x:30+Math.random()*(W-60),y:-30,bad:Math.random()<.25,r:Math.random()*6})}
+    const by=H-90;
+    for(const i of items){i.y+=speed*dt;i.r+=dt*2;
+      if(!i.dead&&i.y>by-20&&i.y<by+20&&Math.abs(i.x-basket.x)<basket.w/2+8){
+        i.dead=true;if(i.bad){lives--;flash=.25;navigator.vibrate&&navigator.vibrate(80)}else score++}
+      else if(!i.dead&&i.y>H+30){i.dead=true;if(!i.bad){lives--;flash=.25}}}
+    items=items.filter(i=>!i.dead);
+    if(lives<=0)end();
+  }
+  // draw
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='36px serif';
+  for(const i of items){ctx.save();ctx.translate(i.x,i.y);ctx.rotate(Math.sin(i.r)*.3);ctx.fillText(i.bad?'🥒':'🍔',0,0);ctx.restore()}
+  if(basket){
+    ctx.fillStyle='#e2231a';const bx=basket.x-basket.w/2,by=H-90+10;
+    ctx.beginPath();ctx.roundRect(bx,by,basket.w,basket.h,[4,4,16,16]);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.fillText('SAID',basket.x,by+basket.h/2+1)}
+  if(flash>0){flash-=dt;ctx.fillStyle='rgba(226,35,26,'+flash+')';ctx.fillRect(0,0,W,H)}
+  ctx.fillStyle='#1c1c1c';ctx.font='300 28px Helvetica,Arial';ctx.textAlign='left';ctx.fillText(score||0,20,44);
+  ctx.textAlign='right';ctx.font='22px serif';ctx.fillText('❤️'.repeat(Math.max(lives||0,0)),W-16,44);
+  requestAnimationFrame(loop)}
+function end(){running=false;if(score>best){best=score;localStorage.setItem('burgerBest',best)}
+  document.getElementById('t').textContent='Game Over';
+  document.getElementById('m').innerHTML='Score: '+score+'<br>Best: '+best;
+  document.getElementById('go').textContent='Play again';ov.classList.remove('hide')}
+document.getElementById('go').onclick=()=>{ov.classList.add('hide');reset()};
+reset();running=false;requestAnimationFrame(loop);
+</script></body></html>

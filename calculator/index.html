@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:#f3ede4;font-family:'Helvetica Neue',Arial,sans-serif}
+.calc{width:320px;background:#1c1c1c;border-radius:24px;padding:20px;box-shadow:0 20px 50px #0003}
+.screen{color:#fff;text-align:right;padding:10px 8px 18px;min-height:96px}
+.prev{color:#888;font-size:16px;min-height:22px}
+.cur{font-size:44px;font-weight:300;word-break:break-all;margin-top:6px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+button{height:64px;border:0;border-radius:50%;font-size:22px;cursor:pointer;background:#333;color:#fff;transition:filter .1s}
+button:hover{filter:brightness(1.25)}button:active{transform:scale(.95)}
+.op{background:#e2231a}.fn{background:#a5a5a5;color:#111}
+.zero{grid-column:span 2;border-radius:32px;text-align:left;padding-left:26px}
+</style></head><body>
+<div class="calc">
+  <div class="screen"><div class="prev" id="prev"></div><div class="cur" id="cur">0</div></div>
+  <div class="keys" id="keys">
+    <button class="fn" data-a="clear">AC</button><button class="fn" data-a="sign">±</button><button class="fn" data-a="pct">%</button><button class="op" data-o="/">÷</button>
+    <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button class="op" data-o="*">×</button>
+    <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button class="op" data-o="-">−</button>
+    <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button class="op" data-o="+">+</button>
+    <button class="zero" data-n="0">0</button><button data-n=".">.</button><button class="op" data-a="eq">=</button>
+  </div>
+</div>
+<script>
+let cur="0",prev=null,op=null,fresh=false;
+const sym={"/":"÷","*":"×","-":"−","+":"+"};
+const $=id=>document.getElementById(id);
+function calc(a,b,o){a=+a;b=+b;let r=o=="+"?a+b:o=="-"?a-b:o=="*"?a*b:b==0?NaN:a/b;return isNaN(r)?"Error":String(+r.toPrecision(12))}
+function show(){$("cur").textContent=cur;$("prev").textContent=prev!==null&&op?prev+" "+sym[op]:""}
+function num(n){if(cur=="Error"||fresh){cur="0";fresh=false}
+  if(n=="."){if(!cur.includes("."))cur+="."}else cur=cur=="0"?n:cur+n;show()}
+function oper(o){if(cur=="Error")return;if(op&&!fresh)cur=calc(prev,cur,op);prev=cur;op=o;fresh=true;show()}
+function act(a){
+  if(a=="clear"){cur="0";prev=null;op=null;fresh=false}
+  else if(cur=="Error"){}
+  else if(a=="sign")cur=String(-cur);
+  else if(a=="pct")cur=String(+cur/100);
+  else if(a=="eq"&&op){const p=prev;cur=calc(prev,cur,op);$("prev").textContent=p+" "+sym[op]+" =";prev=null;op=null;fresh=true;$("cur").textContent=cur;return}
+  show()}
+$("keys").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.n)num(b.dataset.n);else if(b.dataset.o)oper(b.dataset.o);else act(b.dataset.a)};
+document.onkeydown=e=>{const k=e.key;
+  if(/\d|\./.test(k))num(k);else if("+-*/".includes(k))oper(k);
+  else if(k=="Enter"||k=="=")act("eq");else if(k=="Escape")act("clear");else if(k=="%")act("pct");
+  else if(k=="Backspace"&&!fresh&&cur!="Error"){cur=cur.length>1?cur.slice(0,-1):"0";show()}};
+</script></body></html>
