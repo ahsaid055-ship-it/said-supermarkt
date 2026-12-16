@@ -25,10 +25,9 @@ function copySync(text) {
 
 // Als onClick an <a href="tel:..."> hängen. Kein preventDefault: der tel:-Link bleibt voll funktionsfähig.
 export function notifyCall() {
-  let copied = copySync(PHONE_DISPLAY)
+  const copied = copySync(PHONE_DISPLAY)
   if (!copied && navigator.clipboard?.writeText) {
     navigator.clipboard.writeText(PHONE_DISPLAY).catch(() => {})
-    copied = true
   }
   window.dispatchEvent(new CustomEvent(EVENT, { detail: { id: Date.now(), copied } }))
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStatus } from '../lib/hours.js'
 
-const ANCHORS = ['Kein Mindestbestellwert', 'Über 1.900 Artikel', 'Vorbestellung in 15 Min. abholbereit', 'GLS & DPD Paketshop']
+const ANCHORS = ['Mindestbestellwert 5 €', 'Über 1.900 Artikel', 'Vorbestellung in 15 Min. abholbereit', 'GLS & DPD Paketshop']
 
 export function StatusDot({ open }) {
   return <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${open ? 'live-dot bg-open' : 'bg-[#a1a1a6]'}`} />

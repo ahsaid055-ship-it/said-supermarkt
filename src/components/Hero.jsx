@@ -43,7 +43,7 @@ export default function Hero() {
         <div className="relative pb-10 sm:pb-12 lg:pb-14">
           <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={spring} className="group">
             <div className="zoom aspect-[4/3] rounded-[2rem] bg-sand sm:aspect-[16/11] lg:rounded-[2.5rem]">
-              <img {...unsplash(PHOTOS.hero, 900, 620)} alt="Gewürze, Kräuter und Knoblauch auf hellem Holz" fetchPriority="high" className="h-full w-full object-cover" />
+              <img {...unsplash(PHOTOS.hero, 900, 620)} width="900" height="620" alt="Gewürze, Kräuter und Knoblauch auf hellem Holz" fetchPriority="high" className="h-full w-full object-cover" />
             </div>
           </motion.div>
 
@@ -89,7 +89,7 @@ export function ThemeTiles() {
             >
               <button type="button" onPointerMove={sheen} onClick={() => showCatalog({ filter: `thema:${t.id}` })} className="sheen group relative block w-full overflow-hidden rounded-[1.75rem] text-left">
                 <span className={`zoom block bg-sand ${i === 0 ? 'aspect-[16/10] lg:aspect-[3/4]' : 'aspect-[3/4]'}`}>
-                  <img {...unsplash(PHOTOS[t.id], 480, 640)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img {...unsplash(PHOTOS[t.id], 480, 640)} width="480" height="640" alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </span>
                 <SheenLight />
                 <span className="glass glass-thick glass-edge absolute inset-x-2 bottom-2 block rounded-[1.3rem] px-3.5 py-3 sm:px-4">

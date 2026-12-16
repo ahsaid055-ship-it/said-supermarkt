@@ -22,7 +22,7 @@ export function useDialog(open, onClose) {
     const onKey = (e) => {
       if (e.key === 'Escape') { e.stopPropagation(); close.current(); return }
       if (e.key !== 'Tab' || !ref.current) return
-      const items = [...ref.current.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null)
+      const items = [...ref.current.querySelectorAll(FOCUSABLE)].filter((el) => el.getClientRects().length > 0)
       if (!items.length) return
       const first = items[0]
       const last = items[items.length - 1]

@@ -20,7 +20,10 @@ export default memo(function ProductImage({ product, eager = false, large = fals
           className={`rounded-[0.6rem] mix-blend-multiply ${large ? 'max-h-[60%] max-w-[60%] scale-[1.45]' : 'max-h-[84%] max-w-[84%]'}`}
         />
       ) : (
-        <DeptIcon dept={product.dept} className="h-[36%] w-[36%] text-[#8f8d84]" />
+        <span className="flex flex-col items-center gap-2 px-3 text-center">
+          <DeptIcon dept={product.dept} className="h-10 w-10 text-[#8f8d84] sm:h-12 sm:w-12" />
+          <span className="text-[11.5px] font-medium leading-tight text-mute">{DEPARTMENT[product.dept]?.badge}</span>
+        </span>
       )}
     </span>
   )

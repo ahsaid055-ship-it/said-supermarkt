@@ -45,7 +45,11 @@ function Details({ product }) {
             )}
           </button>
         </div>
-        <p className="mt-2.5 min-h-5 text-[14px] text-mute" aria-live="polite">{qty > 1 ? `${qty} Stück zusammen ${euro.format((Math.round(product.p * 100) * qty) / 100)}` : inCart > 0 && `${inCart} Stück in Ihrem Warenkorb`}</p>
+        <p className="mt-2.5 min-h-5 text-[14px] text-mute" aria-live="polite">
+          {qty > 1
+            ? `${qty} Stück zusammen ${euro.format((Math.round(product.p * 100) * qty) / 100)}${inCart > 0 ? ` · bereits ${inCart} im Warenkorb` : ''}`
+            : inCart > 0 && `${inCart} Stück in Ihrem Warenkorb`}
+        </p>
         <dl className="mt-auto space-y-2 border-t border-line pt-4 text-[14px]">
           <Row label="Abholung">{STREET}, {CITY}</Row>
           <Row label="Täglich">{HOURS_RANGE}</Row>

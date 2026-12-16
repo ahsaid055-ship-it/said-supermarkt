@@ -12,7 +12,8 @@ export const MAPS_HREF = 'https://maps.google.com/?q=Frankfurter+Straße+4,+4514
 export const OPEN_HOUR = 9
 export const CLOSE_HOUR = 24
 
-// Ab diesem Warenwert (in Cent) packen wir vorab fertig
+// Mindestbestellwert und Express-Schwelle (in Cent)
+export const MIN_ORDER_CENTS = 500
 export const EXPRESS_CENTS = 2500
 
 const img = (id, w, h) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&h=${h}&q=75`

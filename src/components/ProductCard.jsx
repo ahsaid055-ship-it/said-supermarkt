@@ -1,7 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { euro, MAX_QTY, useCartActions } from '../cart.jsx'
+import { euro, itemKey, MAX_QTY, useCartActions } from '../cart.jsx'
 import { DEPARTMENT } from '../lib/catalog.js'
+import { extractSize } from '../lib/format.js'
 import { useShop } from '../shop.jsx'
 import { BagIcon, CheckIcon } from './Icons.jsx'
 import ProductImage from './ProductImage.jsx'
@@ -37,9 +38,12 @@ export function useAddToCart(product) {
 }
 
 export default memo(function ProductCard({ product, openProduct, inCart = 0, index = 0, eager = false }) {
+  const { change, setOpen } = useCartActions()
   const { qty, done, minus, plus, submit } = useAddToCart(product)
   const cardRef = useRef(null)
   const show = () => openProduct(product, cardRef.current?.getBoundingClientRect())
+  const size = extractSize(product.title)
+  const key = itemKey(product)
 
   return (
     <li
@@ -64,6 +68,7 @@ export default memo(function ProductCard({ product, openProduct, inCart = 0, ind
       <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-2.5 sm:px-2 sm:pb-2">
         <p className="flex items-center gap-1.5 text-[12px] text-mute">
           <span className="truncate">{DEPARTMENT[product.dept].badge}</span>
+          {size && <span className="shrink-0 rounded-full bg-sand px-1.5 py-0.5 text-[11px] font-medium text-ink/80">{size}</span>}
           {product.age && <span className="shrink-0 rounded-full bg-sand px-1.5 py-0.5 text-[11px] font-semibold text-ink">ab {product.age}</span>}
         </p>
         <h3 className="mt-1 min-h-[2.6em] text-[14.5px] leading-[1.3] sm:text-[15px]">
@@ -76,16 +81,27 @@ export default memo(function ProductCard({ product, openProduct, inCart = 0, ind
           <span className="text-[11.5px] text-mute">inkl. MwSt.</span>
         </p>
         <div className="mt-2.5 flex items-center justify-between gap-1.5 max-[359px]:flex-col max-[359px]:items-stretch">
-          <Stepper value={qty} onMinus={minus} onPlus={plus} minusDisabled={qty === 1} label={product.title} />
-          <button type="button" onClick={submit} aria-label={`${qty} × ${product.title} in den Warenkorb`} className="btn h-10 min-h-10 w-10 shrink-0 max-[359px]:w-full sm:w-12">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {done ? (
-                <motion.span key="ok" {...pop}><CheckIcon className="h-[1.15rem] w-[1.15rem]" strokeWidth={2.4} /></motion.span>
-              ) : (
-                <motion.span key="bag" {...pop}><BagIcon className="h-[1.15rem] w-[1.15rem]" /></motion.span>
-              )}
-            </AnimatePresence>
-          </button>
+          {inCart > 0 ? (
+            <>
+              <Stepper value={inCart} onMinus={() => change(key, -1)} onPlus={() => change(key, 1)} label={product.title} />
+              <button type="button" onClick={() => setOpen(true)} aria-label={`Warenkorb öffnen (${inCart} × ${product.title})`} className="btn-glass h-10 min-h-10 w-10 shrink-0 max-[359px]:w-full sm:w-12">
+                <CheckIcon className="h-[1.15rem] w-[1.15rem]" strokeWidth={2.4} />
+              </button>
+            </>
+          ) : (
+            <>
+              <Stepper value={qty} onMinus={minus} onPlus={plus} minusDisabled={qty === 1} label={product.title} />
+              <button type="button" onClick={submit} aria-label={`${qty} × ${product.title} in den Warenkorb`} className="btn h-10 min-h-10 w-10 shrink-0 max-[359px]:w-full sm:w-12">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {done ? (
+                    <motion.span key="ok" {...pop}><CheckIcon className="h-[1.15rem] w-[1.15rem]" strokeWidth={2.4} /></motion.span>
+                  ) : (
+                    <motion.span key="bag" {...pop}><BagIcon className="h-[1.15rem] w-[1.15rem]" /></motion.span>
+                  )}
+                </AnimatePresence>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </li>

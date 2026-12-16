@@ -64,9 +64,9 @@ function Datenschutz() {
       </P>
       <H>Warenkorb im Browser</H>
       <P>
-        Ihr Warenkorb wird nur auf Ihrem Gerät gespeichert (Local Storage), damit er beim nächsten Besuch noch da ist. Er wird nicht an uns
+        Ihr Warenkorb und optional Ihr Name für Vorbestellungen werden nur auf Ihrem Gerät gespeichert (Local Storage), damit sie beim nächsten Besuch noch da sind. Sie werden nicht an uns
         übertragen. Die Speicherung ist für die von Ihnen gewünschte Funktion nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Sie löschen sie, indem Sie den
-        Warenkorb leeren oder die Website-Daten im Browser entfernen.
+        Warenkorb leeren, den Namen entfernen oder die Website-Daten im Browser entfernen.
       </P>
       <H>Kontakt per WhatsApp, Telefon oder E-Mail</H>
       <P>

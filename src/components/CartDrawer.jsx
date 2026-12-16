@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { buildOrderHref, euro, lineCents, MAX_LINES, useCart, useCartActions } from '../cart.jsx'
-import { EXPRESS_CENTS, PHONE_HREF } from '../config.js'
+import { buildOrderHref, buildOrderMessage, euro, lineCents, MAX_LINES, useCart, useCartActions } from '../cart.jsx'
+import { EXPRESS_CENTS, MIN_ORDER_CENTS, PHONE_HREF } from '../config.js'
 import { enrich } from '../lib/catalog.js'
+import { useStatus } from '../lib/hours.js'
 import { useDialog } from '../lib/useDialog.js'
 import { useShop } from '../shop.jsx'
 import { BagIcon, ChatIcon, CheckIcon, CloseIcon, PhoneIcon } from './Icons.jsx'
@@ -12,6 +13,7 @@ import Stepper from './Stepper.jsx'
 import { notifyCall } from './Toast.jsx'
 
 const GOAL = euro.format(EXPRESS_CENTS / 100)
+const MIN_ORDER = euro.format(MIN_ORDER_CENTS / 100)
 
 function ExpressProgress({ cents }) {
   const left = EXPRESS_CENTS - cents
@@ -91,20 +93,47 @@ function Line({ line }) {
 }
 
 const FIELD = 'h-11 w-full rounded-full bg-white/80 px-4 text-[16px] outline-none shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)] placeholder:text-mute focus:shadow-[inset_0_0_0_1.5px_#111]'
+const NAME_KEY = 'said-name-v1'
+
+function loadName() {
+  try { return localStorage.getItem(NAME_KEY) || '' } catch { return '' }
+}
 
 function Checkout() {
-  const { lines, total, limit } = useCart()
+  const { lines, cents, total } = useCart()
   const { clear } = useCartActions()
-  const [name, setName] = useState('')
+  const status = useStatus()
+  const underMin = cents < MIN_ORDER_CENTS
+  const missing = MIN_ORDER_CENTS - cents
+  const [name, setName] = useState(loadName)
   const [note, setNote] = useState('')
-  const [extra, setExtra] = useState(false)
+  const [extra, setExtra] = useState(() => Boolean(loadName()))
   const [sent, setSent] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const sentTimer = useRef()
+  const copyTimer = useRef()
   const href = useMemo(() => buildOrderHref(lines, { name, note }), [lines, name, note])
-  useEffect(() => setSent(false), [lines])
+  useEffect(() => () => { clearTimeout(sentTimer.current); clearTimeout(copyTimer.current) }, [])
+  useEffect(() => { setSent(false); setCopied(false) }, [lines])
+  useEffect(() => {
+    try {
+      if (name) localStorage.setItem(NAME_KEY, name)
+      else localStorage.removeItem(NAME_KEY)
+    } catch { /* privater Modus */ }
+  }, [name])
+
+  const copyOrder = async () => {
+    try {
+      await navigator.clipboard.writeText(buildOrderMessage(lines, { name, note }))
+      setCopied(true)
+      clearTimeout(copyTimer.current)
+      copyTimer.current = setTimeout(() => setCopied(false), 2500)
+    } catch { /* Zwischenablage nicht verfügbar */ }
+  }
 
   return (
     <footer className="border-t border-line px-5 pb-5 pt-2">
-      {limit > 0 && lines.length >= MAX_LINES && (
+      {lines.length >= MAX_LINES && (
         <p role="alert" className="my-2 text-[13px] font-medium">Mehr als {MAX_LINES} verschiedene Artikel passen nicht in eine Nachricht. Bitte erst diese Bestellung senden.</p>
       )}
       {extra ? (
@@ -119,12 +148,33 @@ function Checkout() {
         <p className="text-[14px] text-mute">Gesamt inkl. MwSt.</p>
         <p className="text-[1.9rem] font-semibold leading-none tabular-nums tracking-[-0.035em]">{euro.format(total)}</p>
       </div>
-      <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => setTimeout(() => setSent(true), 600)} className="btn h-[3.25rem] w-full text-[16px]">
-        <ChatIcon className="h-[1.15rem] w-[1.15rem]" /> Per WhatsApp vorbestellen
-      </a>
+      {!status.open && (
+        <p role="status" className="mb-2.5 rounded-2xl bg-black/[0.045] px-3.5 py-2 text-[12.5px] leading-snug text-mute">
+          <span className="font-semibold text-ink">{status.title}:</span> {status.detail}. Wir bestätigen Ihre Vorbestellung ab 09:00 Uhr.
+        </p>
+      )}
+      {underMin && (
+        <p role="status" className="mb-2.5 rounded-2xl bg-black/[0.045] px-3.5 py-2 text-[12.5px] leading-snug text-mute">
+          Noch <span className="font-semibold tabular-nums text-ink">{euro.format(missing / 100)}</span> bis zum Mindestbestellwert von {MIN_ORDER}.
+        </p>
+      )}
+      {underMin ? (
+        <button type="button" disabled className="btn h-[3.25rem] w-full cursor-not-allowed text-[16px] opacity-45">
+          <ChatIcon className="h-[1.15rem] w-[1.15rem]" /> Per WhatsApp vorbestellen
+        </button>
+      ) : (
+        <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => { clearTimeout(sentTimer.current); sentTimer.current = setTimeout(() => setSent(true), 600) }} className="btn h-[3.25rem] w-full text-[16px]">
+          <ChatIcon className="h-[1.15rem] w-[1.15rem]" /> Per WhatsApp vorbestellen
+        </a>
+      )}
       <a href={PHONE_HREF} onClick={notifyCall} className="btn-glass mt-2 h-[3.25rem] w-full text-[16px]">
         <PhoneIcon className="h-[1.15rem] w-[1.15rem]" /> Telefonisch bestellen
       </a>
+      {!underMin && (
+        <button type="button" onClick={copyOrder} className="mt-2 block w-full min-h-9 text-center text-[13px] font-medium text-mute underline decoration-black/15 underline-offset-4 hover:text-ink">
+          {copied ? 'Bestelltext kopiert' : 'Oder Bestelltext kopieren'}
+        </button>
+      )}
       {sent ? (
         <p role="status" className="mt-3 text-center text-[13px] leading-snug">
           Bitte die Nachricht in WhatsApp noch absenden.{' '}
@@ -175,7 +225,7 @@ export default function CartDrawer() {
                 <div>
                   <BagIcon className="mx-auto h-12 w-12 text-black/25" strokeWidth={1.2} />
                   <p className="mt-4 text-lg font-semibold tracking-[-0.02em]">Noch nichts im Warenkorb</p>
-                  <p className="mt-1 text-[15px] text-mute">Es gibt keinen Mindestbestellwert, auch ein einzelner Artikel geht.</p>
+                  <p className="mt-1 text-[15px] text-mute">Mindestbestellwert für Vorbestellungen: {MIN_ORDER}.</p>
                   <button type="button" onClick={() => { setOpen(false); showCatalog({}) }} className="btn mt-6 h-12 px-7">Sortiment ansehen</button>
                 </div>
               </div>

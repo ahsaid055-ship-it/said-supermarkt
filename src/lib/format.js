@@ -75,7 +75,7 @@ export function formatName(raw) {
     .replace(/(\d)\.(\d)/g, '$1,$2')                                    // 0.33 -> 0,33
     .replace(/(?<=[a-zA-Z]|^|\s)\d{11,14}$/g, '')                       // angehängte Barcodes
     .replace(/(?<=\p{L}{3})(\d+&\d)/gu, ' $1')                          // Hawij1&1
-    .replace(/(\p{L}{2,})(\d+(?:,\d+)?)(?!\\s*in\\s*1|days)/giu, '$1 $2')       // Cola1 -> Cola 1
+    .replace(/(\p{L}{2,})(\d+(?:,\d+)?)(?!\s*in\s*1|days)/giu, '$1 $2')       // Cola1 -> Cola 1
     .replace(/(?<=\p{L})\s*3\s*in\s*1/giu, ' 3in1')
   if (!KEEP_CAMEL.test(s)) s = s.replace(/(\p{Ll}{2})(\p{Lu})/gu, '$1 $2') // ColaZero -> Cola Zero
 
@@ -105,4 +105,9 @@ export function formatName(raw) {
     .join(' ')
   cache.set(raw, s)
   return s
+}
+
+const SIZE_RE = /\b(\d+(?:,\d+)?\s*(?:kg|g|l|cl|ml|mg|Stk\.))(?![\p{L}\d])/iu
+export function extractSize(title) {
+  return title.match(SIZE_RE)?.[1] || null
 }

@@ -127,7 +127,7 @@ export default function Catalog() {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="h-11 cursor-pointer appearance-none rounded-full bg-white pl-4 pr-10 text-[14px] font-medium shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)] outline-none focus-visible:shadow-[inset_0_0_0_2px_#111] max-sm:text-[16px]"
+                className="h-11 cursor-pointer [-webkit-appearance:none] [appearance:none] bg-none rounded-full bg-white pl-4 pr-10 text-[14px] font-medium shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)] outline-none focus-visible:shadow-[inset_0_0_0_2px_#111] max-sm:text-[16px]"
               >
                 {Object.entries(SORTS).map(([id, s]) => <option key={id} value={id}>{s.label}</option>)}
               </select>
@@ -171,7 +171,10 @@ export default function Catalog() {
                 Im Markt führen wir mehr Artikel als hier. Rufen Sie uns an, wir schauen für Sie im Regal nach.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <a href={PHONE_HREF} onClick={notifyCall} className="btn px-6">Anrufen</a>
+                {filter !== 'alle' && query && (
+                  <button type="button" onClick={() => showCatalog({ query })} className="btn px-6">In allen Produkten suchen</button>
+                )}
+                <a href={PHONE_HREF} onClick={notifyCall} className={filter !== 'alle' && query ? 'btn-glass px-6' : 'btn px-6'}>Anrufen</a>
                 <button type="button" onClick={() => showCatalog({})} className="btn-glass px-6">Alle Produkte zeigen</button>
               </div>
             </div>
