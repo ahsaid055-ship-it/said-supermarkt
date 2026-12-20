@@ -19,6 +19,7 @@ const Provider = () => (
   </p>
 )
 const Phone = () => <a href={PHONE_HREF} onClick={notifyCall} className="text-ink underline decoration-black/25 underline-offset-[3px]">{PHONE_DISPLAY}</a>
+const Email = () => <a href={`mailto:${EMAIL}`} className="text-ink underline decoration-black/25 underline-offset-[3px] [overflow-wrap:anywhere]">{EMAIL}</a>
 
 function Impressum() {
   return (
@@ -28,7 +29,7 @@ function Impressum() {
       <H>Kontakt</H>
       <P>
         Telefon: <Phone /><br />
-        E-Mail: <a href={`mailto:${EMAIL}`} className="text-ink underline decoration-black/25 underline-offset-[3px] [overflow-wrap:anywhere]">{EMAIL}</a>
+        E-Mail: <Email />
       </P>
       <H>Bildnachweise</H>
       <P>
@@ -47,7 +48,10 @@ function Datenschutz() {
       <P>Diese Website setzt keine Tracking-Cookies, nutzt keine Analyse-Dienste und hat kein Kundenkonto. Daten von Ihnen erhalten wir nur, wenn Sie uns anrufen oder schreiben. Dazu kommen die technischen Daten, ohne die keine Website ausgeliefert werden kann.</P>
       <H>Verantwortlich</H>
       <Provider />
-      <P>Telefon: <Phone /></P>
+      <P>
+        Telefon: <Phone /><br />
+        E-Mail: <Email />
+      </P>
       <H>Hosting bei Vercel</H>
       <P>
         Die Website liegt auf Servern der Vercel Inc., USA. Beim Aufruf verarbeitet Vercel in unserem Auftrag technisch nötige Daten: IP-Adresse,

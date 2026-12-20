@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useStatus } from '../lib/hours.js'
-
-const ANCHORS = ['Mindestbestellwert 5 €', 'Über 1.900 Artikel', 'Vorbestellung in 15 Min. abholbereit', 'GLS & DPD Paketshop']
+import { useProducts } from '../lib/useProducts.js'
 
 export function StatusDot({ open }) {
   return <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${open ? 'live-dot bg-open' : 'bg-[#a1a1a6]'}`} />
@@ -10,12 +9,15 @@ export function StatusDot({ open }) {
 
 export default function TopBar() {
   const status = useStatus()
+  const { items } = useProducts()
+  const countLabel = items ? `Über ${(Math.floor(items.length / 50) * 50).toLocaleString('de-DE')} Artikel` : 'Über 1.900 Artikel'
+  const anchors = ['Mindestbestellwert 5 €', countLabel, 'Vorbestellung in 15 Min. abholbereit', 'GLS & DPD Paketshop']
   const [i, setI] = useState(0)
 
   useEffect(() => {
-    const id = setInterval(() => setI((n) => (n + 1) % ANCHORS.length), 3800)
+    const id = setInterval(() => setI((n) => (n + 1) % anchors.length), 3800)
     return () => clearInterval(id)
-  }, [])
+  }, [anchors.length])
 
   return (
     <div className="border-b border-line bg-card text-[12.5px] text-mute">
@@ -34,7 +36,7 @@ export default function TopBar() {
         </p>
 
         <ul className="hidden items-center gap-7 lg:flex">
-          {ANCHORS.map((a) => <li key={a} className="whitespace-nowrap">{a}</li>)}
+          {anchors.map((a) => <li key={a} className="whitespace-nowrap">{a}</li>)}
         </ul>
 
         {/* schmale Bildschirme: ein Vorteil nach dem anderen */}
@@ -48,7 +50,7 @@ export default function TopBar() {
               exit={{ y: -14, opacity: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
-              {ANCHORS[i].replace('Vorbestellung in 15 Min. abholbereit', 'In 15 Min. abholbereit')}
+              {anchors[i].replace('Vorbestellung in 15 Min. abholbereit', 'In 15 Min. abholbereit')}
             </motion.span>
           </AnimatePresence>
         </div>

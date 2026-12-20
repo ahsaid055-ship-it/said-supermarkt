@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { buildOrderHref, buildOrderMessage, euro, lineCents, MAX_LINES, useCart, useCartActions } from '../cart.jsx'
 import { EXPRESS_CENTS, MIN_ORDER_CENTS, PHONE_HREF } from '../config.js'
 import { enrich } from '../lib/catalog.js'
-import { useStatus } from '../lib/hours.js'
+import { OPEN_TIME, useStatus } from '../lib/hours.js'
 import { useDialog } from '../lib/useDialog.js'
 import { useShop } from '../shop.jsx'
 import { BagIcon, ChatIcon, CheckIcon, CloseIcon, PhoneIcon } from './Icons.jsx'
@@ -112,9 +112,17 @@ function Checkout() {
   const [copied, setCopied] = useState(false)
   const sentTimer = useRef()
   const copyTimer = useRef()
+  const nameRef = useRef(null)
+  const shouldFocusName = useRef(false)
   const href = useMemo(() => buildOrderHref(lines, { name, note }), [lines, name, note])
   useEffect(() => () => { clearTimeout(sentTimer.current); clearTimeout(copyTimer.current) }, [])
   useEffect(() => { setSent(false); setCopied(false) }, [lines])
+  useEffect(() => {
+    if (extra && shouldFocusName.current) {
+      shouldFocusName.current = false
+      nameRef.current?.focus()
+    }
+  }, [extra])
   useEffect(() => {
     try {
       if (name) localStorage.setItem(NAME_KEY, name)
@@ -138,11 +146,11 @@ function Checkout() {
       )}
       {extra ? (
         <div className="grid gap-2 pb-3 pt-2">
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" placeholder="Ihr Name (freiwillig)" aria-label="Ihr Name (freiwillig)" className={FIELD} />
+          <input ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" placeholder="Ihr Name (freiwillig)" aria-label="Ihr Name (freiwillig)" className={FIELD} />
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Abholzeit, Anmerkung (freiwillig)" aria-label="Abholzeit oder Anmerkung (freiwillig)" className={FIELD} />
         </div>
       ) : (
-        <button type="button" onClick={() => setExtra(true)} className="min-h-10 text-[14px] font-medium underline decoration-black/20 underline-offset-4">Name oder Abholzeit ergänzen</button>
+        <button type="button" onClick={() => { shouldFocusName.current = true; setExtra(true) }} className="min-h-10 text-[14px] font-medium underline decoration-black/20 underline-offset-4">Name oder Abholzeit ergänzen</button>
       )}
       <div className="flex items-end justify-between pb-3.5 pt-1">
         <p className="text-[14px] text-mute">Gesamt inkl. MwSt.</p>
@@ -150,7 +158,7 @@ function Checkout() {
       </div>
       {!status.open && (
         <p role="status" className="mb-2.5 rounded-2xl bg-black/[0.045] px-3.5 py-2 text-[12.5px] leading-snug text-mute">
-          <span className="font-semibold text-ink">{status.title}:</span> {status.detail}. Wir bestätigen Ihre Vorbestellung ab 09:00 Uhr.
+          <span className="font-semibold text-ink">{status.title}:</span> {status.detail}. Wir bestätigen Ihre Vorbestellung ab {OPEN_TIME} Uhr.
         </p>
       )}
       {underMin && (
