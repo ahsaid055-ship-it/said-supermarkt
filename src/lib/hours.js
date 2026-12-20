@@ -4,7 +4,8 @@ import { CLOSE_HOUR, OPEN_HOUR } from '../config.js'
 const clock = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const hh = (h) => `${String(h).padStart(2, '0')}:00`
 export const OPEN_TIME = hh(OPEN_HOUR)
-export const HOURS_RANGE = `${OPEN_TIME} – ${hh(CLOSE_HOUR)} Uhr`
+export const CLOSE_TIME = hh(CLOSE_HOUR)
+export const HOURS_RANGE = `${OPEN_TIME} – ${CLOSE_TIME} Uhr`
 
 // Immer die Uhrzeit in Essen, egal wo das Gerät steht.
 export function statusAt(date) {

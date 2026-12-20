@@ -1,11 +1,10 @@
-import { CITY, CLOSE_HOUR, MAPS_HREF, OPEN_HOUR, PHONE_DISPLAY, PHONE_HREF, STREET, WA_HELLO } from '../config.js'
-import { useStatus } from '../lib/hours.js'
+import { CITY, MAPS_HREF, PHONE_DISPLAY, PHONE_HREF, STREET, WA_HELLO } from '../config.js'
+import { CLOSE_TIME, OPEN_TIME, useStatus } from '../lib/hours.js'
 import { ChatIcon, PhoneIcon, PinIcon } from './Icons.jsx'
 import { SheenLight, useSheen } from './Sheen.jsx'
 import { notifyCall } from './Toast.jsx'
 import { StatusDot } from './TopBar.jsx'
 
-const hh = (h) => `${String(h).padStart(2, '0')}:00`
 const CARD = 'card sheen rounded-[2rem] p-6 sm:p-9 lg:rounded-[2.25rem]'
 
 export default function Service() {
@@ -23,7 +22,7 @@ export default function Service() {
               <StatusDot open={status.open} /> <span className="font-semibold">{status.title}</span> <span className="text-mute">{status.detail}</span>
             </p>
             <p className="mt-6 text-[clamp(2.6rem,8.5vw,5.6rem)] font-semibold leading-[0.95] tabular-nums tracking-[-0.055em]">
-              {hh(OPEN_HOUR)}<span className="mx-[0.12em] font-light text-black/30">–</span>{hh(CLOSE_HOUR)}
+              {OPEN_TIME}<span className="mx-[0.12em] font-light text-black/30">–</span>{CLOSE_TIME}
             </p>
             <p className="mt-4 text-[17px] text-mute">Täglich, Montag bis Sonntag</p>
           </div>

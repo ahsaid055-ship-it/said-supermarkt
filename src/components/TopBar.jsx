@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { euro } from '../cart.jsx'
+import { MIN_ORDER_CENTS } from '../config.js'
 import { useStatus } from '../lib/hours.js'
 import { useProducts } from '../lib/useProducts.js'
 
@@ -11,7 +13,8 @@ export default function TopBar() {
   const status = useStatus()
   const { items } = useProducts()
   const countLabel = items ? `Über ${(Math.floor(items.length / 50) * 50).toLocaleString('de-DE')} Artikel` : 'Über 1.900 Artikel'
-  const anchors = ['Mindestbestellwert 5 €', countLabel, 'Vorbestellung in 15 Min. abholbereit', 'GLS & DPD Paketshop']
+  const minOrderLabel = MIN_ORDER_CENTS % 100 === 0 ? `${MIN_ORDER_CENTS / 100} €` : euro.format(MIN_ORDER_CENTS / 100)
+  const anchors = [`Mindestbestellwert ${minOrderLabel}`, countLabel, 'Vorbestellung in 15 Min. abholbereit', 'GLS & DPD Paketshop']
   const [i, setI] = useState(0)
 
   useEffect(() => {

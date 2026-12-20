@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { euro } from '../cart.jsx'
+import { EXPRESS_CENTS } from '../config.js'
 import { PlusIcon } from './Icons.jsx'
 
 const FAQS = [
@@ -9,7 +11,7 @@ const FAQS = [
   },
   {
     q: 'Wann kann ich abholen?',
-    a: 'In der Regel ist Ihre Vorbestellung 15 Minuten nach unserer Bestätigung abholbereit. Ab 25,00 € packen wir vorab fertig, dann holen Sie ohne Wartezeit ab.',
+    a: `In der Regel ist Ihre Vorbestellung 15 Minuten nach unserer Bestätigung abholbereit. Ab ${euro.format(EXPRESS_CENTS / 100)} packen wir vorab fertig, dann holen Sie ohne Wartezeit ab.`,
   },
   {
     q: 'Kann ich Pakete abgeben und abholen?',
